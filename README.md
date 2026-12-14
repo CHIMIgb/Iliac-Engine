@@ -242,17 +242,17 @@ Ver `ROADMAP.md` §5 para esquema completo y `docs/ENGINE_COMPONENTS.md` para AP
 | **F1** | Motor raycast base (JS vanilla) | ✅ Validada |
 | **F2** | Verticalidad / 3D (Three.js) | ✅ Validada |
 | **F2.5** | Motor sectores poligonales (rampas, escaleras, sprites) | ✅ Validada |
-| **F3** | Studio MVP: Level Editor Mínimo (Vite+TS) | ✅ Realizada |
-| **F4** | Studio: Herramientas de edición 3D (Level Editor interactivo) | ✅ **Realizada** |
-| **F4.5** | Audio Engine (Web Audio API) | ⏳ Pendiente |
+| **F3** | Studio MVP: Level Editor Mínimo (Vite+TS) | ✅ COMPLETADA |
+| **F4** | Studio: Herramientas de edición 3D (Level Editor interactivo) | ✅ **COMPLETADA** |
+| **F4.5** | Audio Engine (Web Audio API) | ✅ COMPLETADA |
 | 🚀 **HITO** | **DEMO FUNCIONAL (Vertical Slice)** — requiere F4 + F4.5 | ⏳ Pendiente |
-| **F5** | Asset Pipeline (Asset Manager, Sprite Pipeline) | ⏳ Pendiente |
+| **F5** | Asset Pipeline (Asset Manager, Sprite Pipeline) | ⏳ En curso — Sprite Tool fases A–D y F COMPLETADAS, G implementada; E3–E7 y Asset Manager pendientes |
 | **F6** | Sistemas RPG en TypeScript (Combate, IA, Inventario) | ⏳ Pendiente |
 | **F7** | Polish Visual (Font Manager DOS, Loading, UI runtime) | ⏳ Pendiente |
 | **F8** | Publicación local (HTML autónomo) | ⏳ Pendiente |
 | **F9+** | Escenas múltiples, sistemas RPG avanzados, Cloud Gallery | ⏳ Visión futura |
 
-> **Próximo objetivo:** F4.5 Audio Engine — buses Web Audio API, SFX espacial y música adaptativa (prerrequisito del HITO).
+> **Próximo objetivo:** cerrar la Fase E del Sprite Tool (E3–E7) y el HITO (vertical slice).
 
 ---
 

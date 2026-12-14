@@ -148,7 +148,7 @@ export class ToolManager {
    * Clic de esculpido en curso: mientras está activo, el método `update(dt)`
    * aplica el esculpido continuo al sector bajo el cursor con la dirección
    * fija de la herramienta ('raise' sube, 'lower' baja). El arrastre del
-   * ratón NO afecta la dirección (ver implementation_plan.md).
+   * ratón NO afecta la dirección (ver planes-realizados/implementation_plan.md).
    */
   private moldearGrab: { direction: 1 | -1 } | null = null;
   /** Selector HTML de tamaños abierto (herramienta Terreno). */

@@ -17,6 +17,9 @@ server/dist/
 # assets con copyright (sprites de Daggerfall) — nunca versionar
 assets/
 
+# Planes ya completados al 100% (históricos, no versionar)
+planes-realizados/
+
 # Copias de cielos Daggerfall (setup:sky) — no versionar (copyright)
 studio/public/sky/
 

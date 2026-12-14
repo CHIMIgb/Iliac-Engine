@@ -1,7 +1,8 @@
 # Plan: Sprite Tool — Slicer + Animator + Biblioteca de Sprites
 
 > **Reescritura desde cero de la herramienta de sprites del Studio (F5 / ROADMAP 6.5).**
-> Estado: **borrador para aprobación** — no se escribe código hasta que el usuario apruebe este plan.
+> **Estado: Fases A–D y F COMPLETADAS (validadas por el usuario) · Fase G COMPLETADA (implementada 2026-09-18, Studio 261/261) · Fase E: E1/E2 revertidas el 2026-09-18 — E3–E7 PENDIENTES.**
+> Fase E corregida (directiva del usuario 2026-09-18): las entidades se colocan con la herramienta Entidades; la Sprite Tool solo ASIGNA la anim a una entidad ya colocada (`assignEntityAnim`).
 >
 > **C5c (2026-09-17):** este plan se escribió cuando la subida de frames vivía en el middleware de Vite (`POST /assets/sprites/upload`). Desde C5c el guardado real pasa por la API (`POST /api/assets`, sesión obligatoria, dedupe por hash) y el documento guarda la URL servida `/api/assets/<id>/file` (pública). El middleware de Vite quedó solo como servido estático de `assets/` (compatibilidad con rutas locales antiguas). Las referencias al middleware en este plan son históricas salvo donde se anota C5c explícitamente.
 
