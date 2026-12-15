@@ -190,7 +190,7 @@ Costes por reload a 32 m: clonar 23 ms · validar 20 ms · índice BVH 48 ms · 
 
 ## Cuenta — sesión backend (C5a)
 
-Botón de cuenta (de **texto**, extremo derecho del toolbar, junto a Playtest): con sesión es **«Cerrar sesión»** en rojo (`btn--danger`, tooltip con el login) y un clic **cierra sesión**; sin sesión es **«Iniciar sesión»** y navega a la vista `#/login` (**Iniciar sesión / Registrarse**; el editor queda montado detrás).
+Botón de cuenta (de **texto**, extremo derecho del toolbar, junto a Playtest): con sesión es **«Cerrar sesión»** en rojo (`btn--danger`, tooltip con el login) y un clic **cierra sesión**; sin sesión es **«Iniciar sesión»** y navega a la vista `#/login` (**Iniciar sesión / Registrarse**; el editor queda montado detrás). La vista lleva branding, iconos lucide en los inputs, **toggle de visibilidad de contraseña** (ojo) y **estado de carga** (spinner en el botón al enviar).
 
 - Consume el backend real: `POST /auth/register` y `/auth/login` (proxy `/api`+`/auth` de Vite → `127.0.0.1:3000`, same-origin).
 - La sesión (user + tokens) vive en una **cookie** (`raycast_session`, 7 días) — no localStorage; el contrato `{success,data,error}` lo valida `api.ts` y los errores se muestran con `message` amigable.

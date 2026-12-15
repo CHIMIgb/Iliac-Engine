@@ -45,20 +45,53 @@
 
 /* --- Vista de autenticación (#/login, C5a) --- */
 /* Página a pantalla completa gestionada por el router hash: cubre al editor
-   (que queda montado detrás) hasta volver a #/editor. La card reutiliza .modal. */
+   (que queda montado detrás) hasta volver a #/editor. La card reutiliza .modal.
+   Glow decorativo: radial con el acento al 8% (solo tokens, sin colores nuevos). */
 .auth-view {
   position: fixed;
   inset: 0;
   z-index: 1000;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--bg-primary);
+  gap: var(--space-5);
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 30%,
+      color-mix(in srgb, var(--accent-primary) 8%, transparent), transparent),
+    var(--bg-primary);
+}
+
+/* Branding sobre la card: contexto de producto. */
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.auth-brand__logo {
+  color: var(--accent-primary);
+  margin-bottom: var(--space-1);
+}
+
+.auth-brand__name {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.auth-brand__sub {
+  font-family: var(--font-ui);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
 }
 
 .auth-view__card {
-  min-width: 380px;
-  max-width: 380px;
+  min-width: 400px;
+  max-width: 400px;
 }
 
 .auth-view__head {
@@ -80,20 +113,24 @@
 .auth-tabs {
   display: flex;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--border-divider);
+  padding: var(--space-2) var(--space-4) 0;
 }
 
 .auth-tabs__tab {
   flex: 1;
-  padding: var(--space-2);
+  padding: var(--space-3);
   background: transparent;
   border: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 2px solid var(--border-divider);
   color: var(--text-muted);
   font-family: var(--font-ui);
   font-size: var(--font-size-base);
   cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.auth-tabs__tab:hover {
+  color: var(--text-secondary);
 }
 
 .auth-tabs__tab.active {
@@ -108,9 +145,21 @@
   padding: var(--space-4);
 }
 
+/* Acción primaria a ancho completo (jerarquía clara). */
 .auth-form .btn--primary {
-  align-self: flex-end;
-  min-width: 120px;
+  align-self: stretch;
+  width: 100%;
+  justify-content: center;
+  margin-top: var(--space-1);
+}
+
+/* Estado de carga del submit: spinner (lucide loader-2) girando. */
+.auth-form .btn.is-loading svg {
+  animation: auth-spin 800ms linear infinite;
+}
+
+@keyframes auth-spin {
+  to { transform: rotate(360deg); }
 }
 
 .field {
@@ -125,8 +174,53 @@
   color: var(--text-secondary);
 }
 
+/* Input con icono lucide dentro (y toggle de visibilidad en contraseñas). */
+.auth-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input > svg {
+  position: absolute;
+  left: 10px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.auth-input .input {
+  width: 100%;
+  padding-left: 30px;
+}
+
+.auth-input__toggle {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  padding: var(--space-1);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.auth-input__toggle:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+/* Helper bajo un campo (p. ej. requisito de contraseña). */
+.auth-hint {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
 .auth-error {
   display: none;
+  align-items: flex-start;
+  gap: var(--space-2);
   margin: var(--space-3) var(--space-4) 0;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--accent-danger);
@@ -136,9 +230,15 @@
   font-size: var(--font-size-sm);
 }
 
-.auth-error--visible {
-  display: block;
+.auth-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
 }
+
+.auth-error--visible {
+  display: flex;
+}
+
 
 /* --- Selector de entidades (herramienta Entidades) --- */
 .entity-picker {
