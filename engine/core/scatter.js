@@ -5,7 +5,7 @@
  * pendientes fuertes (gradiente muestreado). Los `tipos` son claves de
  * `world.textures`; sin textura cargada el render ignora el tipo.
  */
-import { buildSectorIndex, getSectorAtOrNearest, getFloorHeightAt } from './sector.js';
+import { buildSectorIndex, getSectorAt, getFloorHeightAt } from './sector.js';
 import { sectorSlopeAngle } from './terrain.js';
 
 /** Ángulo máximo de pendiente (rad) para plantar: ~36°. */
@@ -79,7 +79,10 @@ export function scatterVegetation(world) {
   for (let i = 0; i < count; i++) {
     const x = minX + rng() * (maxX - minX);
     const y = minY + rng() * (maxY - minY);
-    const sector = getSectorAtOrNearest(world, x, y, idx.vertexMap, null);
+    // getSectorAt (STRICTO): solo sectores que CONTIENEN el punto. Con
+    // OrNearest el piso se extrapola fuera del polígono → árboles flotando
+    // en los bordes (bug 2026-12-15 del usuario).
+    const sector = getSectorAt(world, x, y, idx.vertexMap);
     if (!sector) continue;
     const floor = getFloorHeightAt(world, sector, x, y, idx.vertexMap);
     // Agua (+ margen de orilla): no plantar.
