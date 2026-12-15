@@ -120,7 +120,7 @@ Mapa mínimo del Studio: `main.ts` (wiring/atajos/persistencia), `editor/EditorS
 ## 5. Estado y protocolo de fases
 
 - F1–F4.7 realizadas/validadas: motor 3D, sectores, física, audio, cielo clásico y realista, herramientas 1–9, Sprite Tool A–G.
-- **HITO (vertical slice) pendiente.** F5 Asset Pipeline en curso; quedan Asset Manager, la Fase E3–E7 del Sprite Tool y el resto de §11.
+- **HITO (vertical slice) pendiente — plan maestro `MVP_PLAN.md` (M1–M5): demo con combate melee, IA básica y objetivo "llegar a la salida"; F6 completo/F7–F11 aplazados a post-demo.** F5 Asset Pipeline en curso; quedan Asset Manager y la Fase E3–E7 del Sprite Tool (post-demo salvo necesidad).
 - Flujo obligatorio: implementas → marcas `realizada` en `ROADMAP.md §11` → **el usuario valida** → solo entonces `validada`. No avanzas de fase sin validación.
 - **Nunca toques una fase `validada`** sin pedir permiso y explicar antes qué vas a modificar.
 - Un paso = un commit, en español, estilo `feat: ...` / `fix: ...` sobre `main`. Identidad ya configurada.
