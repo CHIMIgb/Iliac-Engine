@@ -171,6 +171,8 @@ export interface EditableWorld {
   sprites: EditableSprite[];
   textures: EditableTextures;
   sky?: EditableSky | null;
+  /** Agua (MVP T1): plano translúcido a nivel; null/ausente = sin agua. */
+  water?: { level: number; opacity?: number; tint?: string; scrollSpeed?: number } | null;
   /** Animaciones de sprites (F5, Fase B): `{ [name]: { frames, fps?, loop? } }`. */
   spriteAnims?: Record<string, { frames: string[]; fps?: number; loop?: boolean }>;
 }

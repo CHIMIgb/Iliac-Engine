@@ -236,6 +236,15 @@ Encapsula la escena Three.js:
 - Brújula de cinta horizontal (heading tape) en **DOM + CSS** (sin canvas): marcas cada 5° que se deslizan con `translateX(-rumbo × 4px)` y marcador central fijo. Activada por el consumidor con `engine.setCompass(true, container)` (la demo usa body; el Studio ancla al viewport del playtest).
 - `headingDeg(yaw)`: convierte el yaw del motor (norte = -Z) al rumbo náutico 0–360 (exportada para tests).
 
+### 3.27 `three/SurfaceWater.js` — Plano de agua (MVP T1)
+
+- `world.water = { level, opacity?, tint?, scrollSpeed? }` → plano translúcido a ese nivel (`MeshLambertMaterial` + textura canvas procedural con UV scroll, sin assets). Lambert = reacciona a las luces de F4.7 (se oscurece de noche, se tiñe al amanecer). El terreno más alto lo tapa por z-buffer (`transparent` + `depthWrite:false`); la niebla lo desvanece a lo lejos. API simétrica: `addTo/update(dt)/dispose`; montado por `Engine3D._setupWater()` con firma JSON (reload en vivo).
+- Motor: z es altura → Three: `mesh.position.y = level`.
+
+### 3.28 `core/water.js` — Vadeo (lógica pura)
+
+- Factores puros para la física existente (que no conoce el agua): `waterDepthAt(world, feetZ)` (profundidad a los pies), `isSubmerged` (umbral 5 cm), `speedFactor`/`gravityFactor` → multiplicadores `WATER_SPEED_DRAG` (0.55) y `WATER_GRAVITY_DRAG` (0.35). Sin natación: el agua de la demo es vadeable; el nado es post-demo. `Engine3D.update` aplica los factores a `speed`/`player.gravity` en el bucle de juego.
+
 ---
 
 ## 4. Modelo de datos: `project.json` schema v3
@@ -282,7 +291,8 @@ El motor consume actualmente el schema v3 (sectores poligonales). Ejemplo mínim
       "guard_idle": { "frames": ["guard_f0", "guard_f1", "guard_f2", "guard_f3"], "fps": 8, "loop": true }
     },
     "sky": { "style": "realista", "hour": 12.5, "dayLengthSec": 600, "shadows": true,
-             "aurora": true, "auroraColor": "#a6e3a1" }
+             "aurora": true, "auroraColor": "#a6e3a1" },
+    "water": { "level": 0.25, "opacity": 0.7, "tint": "#3b6ea5", "scrollSpeed": 0.02 }
   },
   "audio": [
     { "id": "wind", "src": "assets/audio/wind.ogg", "bus": "ambience", "loop": true, "volume": 0.4 },

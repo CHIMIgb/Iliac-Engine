@@ -720,8 +720,12 @@ export class ToolManager {
     const tabReal = document.createElement('button');
     tabReal.textContent = 'Realista';
     tabReal.style.cssText = TAB_CSS;
+    const tabWater = document.createElement('button');
+    tabWater.textContent = 'Agua';
+    tabWater.style.cssText = TAB_CSS;
     tabBar.appendChild(tabClassic);
     tabBar.appendChild(tabReal);
+    tabBar.appendChild(tabWater);
     panel.appendChild(tabBar);
 
     // Sección Clásico: horizonte + franja (comportamiento histórico intacto).
@@ -865,23 +869,89 @@ export class ToolManager {
     auroraColorRow.appendChild(auroraColorHex);
     realSec.appendChild(auroraColorRow);
 
+    // ── Sección Agua (MVP T1): plano translúcido a world.water.level ──
+    const waterSec = document.createElement('div');
+    waterSec.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+
+    const waterChkWrap = mkRow('Agua en el mundo');
+    const waterChk = document.createElement('input');
+    waterChk.type = 'checkbox';
+    waterChk.style.cssText = 'accent-color:var(--accent-primary,#89b4fa)';
+    waterChkWrap.appendChild(waterChk);
+    waterSec.appendChild(waterChkWrap);
+
+    const waterLevelWrap = mkRow('Nivel del agua');
+    const waterLevel = document.createElement('input');
+    waterLevel.type = 'number';
+    waterLevel.step = '0.1';
+    waterLevel.style.cssText = SEL_CSS;
+    waterLevelWrap.appendChild(waterLevel);
+    waterSec.appendChild(waterLevelWrap);
+
+    const waterOpacityWrap = mkRow('Opacidad');
+    const waterOpacity = document.createElement('input');
+    waterOpacity.type = 'range';
+    waterOpacity.min = '0.05';
+    waterOpacity.max = '1';
+    waterOpacity.step = '0.05';
+    waterOpacity.style.cssText = 'flex:1;accent-color:var(--accent-primary,#89b4fa)';
+    waterOpacityWrap.appendChild(waterOpacity);
+    waterSec.appendChild(waterOpacityWrap);
+
+    const waterTintRow = mkRow('Color del agua');
+    const waterTint = document.createElement('input');
+    waterTint.type = 'color';
+    waterTint.value = '#3b6ea5';
+    waterTint.style.cssText = 'flex:0 0 28px;height:22px;padding:0;border:1px solid var(--border-default,#313244);border-radius:4px;background:var(--bg-surface,#313244);cursor:pointer';
+    const waterTintHex = document.createElement('span');
+    waterTintHex.style.cssText = 'font:11px "JetBrains Mono",monospace;color:var(--text-primary,#cdd6f4);min-width:64px;text-align:right';
+    waterTintRow.appendChild(waterTint);
+    waterTintRow.appendChild(waterTintHex);
+    waterSec.appendChild(waterTintRow);
+
+    const waterScrollWrap = mkRow('Velocidad de la corriente');
+    const waterScroll = document.createElement('input');
+    waterScroll.type = 'number';
+    waterScroll.step = '0.005';
+    waterScroll.min = '0';
+    waterScroll.style.cssText = SEL_CSS;
+    waterScrollWrap.appendChild(waterScroll);
+    waterSec.appendChild(waterScrollWrap);
+
     panel.appendChild(classicSec);
     panel.appendChild(realSec);
+    panel.appendChild(waterSec);
 
-    // ── Sincronización con el documento ─────────────────────────
+    // ── Sincronización con el documento (vista Cielo | Agua) ────
+    // El agua es ortogonal al estilo del cielo: es una vista del popover.
+    let vista: 'cielo' | 'agua' = 'cielo';
     const curReal = (): NonNullable<EditableSky> => {
       const s = this.doc.world.sky;
       return s && s.style === 'realista'
         ? s
         : { style: 'realista' as const, hour: 12, dayLengthSec: 0, shadows: true, sunTilt: 23.5, sunIntensity: 0.85, moonIntensity: 0.55, stars: true, aurora: true, auroraIntensity: 1, auroraColor: '#7dffb0' };
     };
+    const curWater = (): { level: number; opacity?: number; tint?: string; scrollSpeed?: number } =>
+      this.doc.world.water ?? { level: 0.5, opacity: 0.65, tint: '#3b6ea5', scrollSpeed: 0.02 };
     const sync = (): void => {
       const s = this.doc.world.sky;
       const isReal = (s?.style ?? 'classic') === 'realista';
-      tabClassic.style.cssText = TAB_CSS + (isReal ? '' : TAB_ON);
-      tabReal.style.cssText = TAB_CSS + (isReal ? TAB_ON : '');
-      classicSec.style.display = isReal ? 'none' : 'flex';
-      realSec.style.display = isReal ? 'flex' : 'none';
+      tabClassic.style.cssText = TAB_CSS + (vista === 'cielo' && !isReal ? TAB_ON : '');
+      tabReal.style.cssText = TAB_CSS + (vista === 'cielo' && isReal ? TAB_ON : '');
+      tabWater.style.cssText = TAB_CSS + (vista === 'agua' ? TAB_ON : '');
+      classicSec.style.display = vista === 'cielo' && !isReal ? 'flex' : 'none';
+      realSec.style.display = vista === 'cielo' && isReal ? 'flex' : 'none';
+      waterSec.style.display = vista === 'agua' ? 'flex' : 'none';
+      if (vista === 'agua') {
+        const w = this.doc.world.water;
+        waterChk.checked = !!w;
+        waterLevel.value = String(w?.level ?? 0.5);
+        waterOpacity.value = String(w?.opacity ?? 0.65);
+        waterTint.value = w?.tint ?? '#3b6ea5';
+        waterTintHex.textContent = waterTint.value.toUpperCase();
+        waterScroll.value = String(w?.scrollSpeed ?? 0.02);
+        return;
+      }
       if (isReal) {
         hourRange.value = String(s?.hour ?? 12);
         hourVal.textContent = hourLabel(s?.hour ?? 12);
@@ -964,7 +1034,31 @@ export class ToolManager {
       setReal({ auroraColor: auroraColorInput.value });
     });
 
+    // Agua (MVP T1): toggle + ajustes del plano.
+    const setWater = (patch: { level?: number; opacity?: number; tint?: string; scrollSpeed?: number }): void => {
+      this.doc.setWater({ ...curWater(), ...patch });
+      sync();
+    };
+    waterChk.addEventListener('change', () => {
+      if (waterChk.checked) {
+        this.doc.setWater(curWater());
+        this.cb.onNotice?.('Agua activada en el mundo', 'success');
+      } else {
+        this.doc.setWater(null);
+        this.cb.onNotice?.('Agua retirada', 'success');
+      }
+      sync();
+    });
+    waterLevel.addEventListener('input', () => setWater({ level: Number(waterLevel.value) || 0 }));
+    waterOpacity.addEventListener('input', () => setWater({ opacity: Number(waterOpacity.value) }));
+    waterTint.addEventListener('input', () => {
+      waterTintHex.textContent = waterTint.value.toUpperCase();
+      setWater({ tint: waterTint.value });
+    });
+    waterScroll.addEventListener('input', () => setWater({ scrollSpeed: Math.max(0, Number(waterScroll.value) || 0) }));
+
     tabClassic.addEventListener('click', () => {
+      vista = 'cielo';
       const s = this.doc.world.sky;
       // Cambiar a clásico conserva el set/frame previos si existían.
       this.doc.setSky(s && s.style === 'classic'
@@ -974,8 +1068,13 @@ export class ToolManager {
       sync();
     });
     tabReal.addEventListener('click', () => {
+      vista = 'cielo';
       this.doc.setSky({ ...curReal() });
       this.cb.onNotice?.('Cielo realista (día/noche)', 'info');
+      sync();
+    });
+    tabWater.addEventListener('click', () => {
+      vista = 'agua';
       sync();
     });
 

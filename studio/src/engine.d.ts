@@ -85,6 +85,26 @@ declare module '@engine/core/sector.js' {
   ): number;
 }
 
+declare module '@engine/core/water.js' {
+  /** Metros de agua a la altura de los pies (0 = fuera del agua). */
+  export function waterDepthAt(world: unknown, feetZ: number): number;
+  export function isSubmerged(world: unknown, feetZ: number): boolean;
+  export const WATER_SPEED_DRAG: number;
+  export const WATER_GRAVITY_DRAG: number;
+  export function speedFactor(world: unknown, feetZ: number): number;
+  export function gravityFactor(world: unknown, feetZ: number): number;
+}
+
+declare module '@engine/three/SurfaceWater.js' {
+  /** Plano de agua translúcido a world.water.level (MVP T1). */
+  export class SurfaceWater {
+    constructor(cfg: { level?: number; opacity?: number; tint?: string; scrollSpeed?: number });
+    addTo(scene: import('three').Scene): void;
+    update(dt: number): void;
+    dispose(): void;
+  }
+}
+
 declare module '@engine/index.js' {
   export class Engine3D {
     constructor(project: unknown);

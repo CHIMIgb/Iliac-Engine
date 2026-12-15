@@ -94,7 +94,7 @@ Clic en la grilla: `resolveTerrainPlacement()` comprueba las huellas rectangular
 
 ## 8 · Cielo — telón Daggerfall O cielo realista día/noche (tecla 8)
 
-El popover del Cielo tiene **dos pestañas: «Clásico» y «Realista»** (F4.7).
+El popover del Cielo tiene **tres pestañas: «Clásico», «Realista» y «Agua»** (la tercera, MVP T1).
 
 ### Pestaña «Clásico» — telón Daggerfall (comportamiento histórico intacto)
 
@@ -110,7 +110,17 @@ El popover del Cielo tiene **dos pestañas: «Clásico» y «Realista»** (F4.7)
 
 ### Pestaña «Realista» — cielo 3D con sol, luna y sombras (F4.7)
 
-`world.sky: { style: 'realista', hour?: 0–24, dayLengthSec?: >0, shadows?: bool, sunTilt?: 0–90, sunIntensity?: 0.1–3, moonIntensity?: 0–1, stars?: bool, aurora?: bool, auroraIntensity?: 0.1–3, auroraColor?: '#rrggbb' }`
+`world.sky: { style: 'realista', hour?: 0-24, dayLengthSec?: >0, shadows?: bool, sunTilt?: 0-90, sunIntensity?: 0.1-3, moonIntensity?: 0-1, stars?: bool, aurora?: bool, auroraIntensity?: 0.1-3, auroraColor?: '#rrggbb' }`
+
+### Pestaña «Agua» — plano translúcido (MVP T1)
+
+Escribe `world.water = { level, opacity?, tint?, scrollSpeed? }` en el documento (ortogonal al estilo del cielo; el reload en vivo lo repinta):
+
+- **«Agua en el mundo»** (checkbox): activa el agua con defaults (`level 0.5`, opacidad 0.65, tint `#3b6ea5`, scroll 0.02) o la retira (`setWater(null)`).
+- **Nivel** (número, unidades del motor): altura del plano translúcido. El río del mapa por defecto vive a ~0–0,5 m; el agua aparece donde el terreno queda por debajo del nivel.
+- **Opacidad** (slider 0,05–1) y **Color** (picker nativo): tinte del agua; usa `MeshLambertMaterial`, así que reacciona a las luces del cielo realista (se oscurece de noche).
+- **Velocidad de la corriente** (número ≥ 0): scroll UV del material procedural.
+- **Vadeo**: con los pies bajo el nivel, el jugador va a 55 % de velocidad y la caída se amortigua al 35 % (`engine/core/water.js` — sin natación; el río de la demo es poco profundo).
 - **`hour`** — hora del día (float); el slider del popover la mueve con etiqueta HH:MM.
 - **`dayLengthSec`** — duración de un día solar completo en segundos; si está presente el reloj **avanza solo durante el playtest** (el editor queda fijo). Ausente/0 = hora manual.
 - **`shadows`** — sombras del sol: `DirectionalLight.castShadow` con `shadowMap` PCF 2048, caja ortográfica de 60 m que sigue al jugador. Al apagarlas sube FPS.

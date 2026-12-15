@@ -9,6 +9,8 @@ import { WorldMesh } from './three/WorldMesh.js';
 import { loadTextures } from './three/textures.js';
 import { SkySystem, skySignature } from './three/SkySystem.js';
 import { SunSystem, sunSignature } from './three/SunSystem.js';
+import { SurfaceWater } from './three/SurfaceWater.js';
+import { speedFactor, gravityFactor, isSubmerged } from './core/water.js';
 import { CompassOverlay } from './three/CompassOverlay.js';
 
 const MAX_DT = 0.05; // 50 ms; evita que un frame largo desestabilice la física.
@@ -29,8 +31,10 @@ export class Engine3D {
     this.sectorIndex = null;
     this.sky = null;
     this.sun = null;
+    this.water = null; // SurfaceWater (MVP T1): plano de agua, null si no hay world.water
     this._skySig = skySignature(null);
     this._sunSig = sunSignature(null);
+    this._waterSig = null;
     this.audio = null;   // AudioEngine (null si el proyecto no declara audio[])
     this.music = null;   // AdaptiveMusic (null si no hay project.music con layers)
     this.compass = null; // CompassOverlay (brújula HUD, opcional: solo si se activa)
@@ -48,9 +52,29 @@ export class Engine3D {
     this.spriteAnimator = WorldMesh.build(this.renderer.scene, this.project, this.textures);
     await this._loadSky();
     this._setupSun();
+    this._setupWater();
     this._setupAudio();
     this.loaded = true;
     return this;
+  }
+
+  /**
+   * Gestiona el plano de agua (MVP T1): SurfaceWater si world.water existe.
+   * Se dispara en load() y en setWorld() al cambiar la firma del agua.
+   */
+  _setupWater() {
+    const sig = JSON.stringify(this.world.water ?? null);
+    if (sig === this._waterSig) return;
+    this._waterSig = sig;
+    const old = this.water;
+    this.water = null;
+    const cfg = this.world.water;
+    if (this.renderer && cfg && typeof cfg.level === 'number') {
+      const water = new SurfaceWater(cfg);
+      water.addTo(this.renderer.scene);
+      this.water = water;
+    }
+    old?.dispose();
   }
 
   /**
@@ -172,6 +196,7 @@ export class Engine3D {
       if (s.auroraColor != null) this.sun.cfg.auroraColor = s.auroraColor;
     }
     this._setupSun();
+    this._setupWater();
     if (this.renderer && this.loaded) {
       if (!WorldMesh.applyHeightsIfOnlyChange(this.renderer.scene, prevWorld, this.world)) {
         this.spriteAnimator = WorldMesh.build(this.renderer.scene, this.project, this.textures);
@@ -218,6 +243,9 @@ export class Engine3D {
     this.sun?.dispose();
     this.sun = null;
     this._sunSig = sunSignature(null);
+    this.water?.dispose();
+    this.water = null;
+    this._waterSig = null;
     this.music?.dispose();
     this.music = null;
     this.audio?.dispose();
@@ -250,10 +278,20 @@ export class Engine3D {
       this.sun.update(null, safeDt);
     }
     const { dirX = 0, dirY = 0, speed = 0 } = input || {};
+    // Vadeo (MVP T1): pies bajo world.water.level → velocidad reducida y
+    // caída amortiguada. La física no conoce el agua: Engine3D ajusta
+    // speed/gravedad con los factores puros de core/water.js.
+    const feetZ = this.player.posZ - this.player.eyeHeight;
+    const submerged = isSubmerged(this.world, feetZ);
     if (dirX !== 0 || dirY !== 0) {
-      moveWithSectorCollision(this.player, this.world, dirX, dirY, speed, safeDt, undefined, this.sectorIndex);
+      moveWithSectorCollision(this.player, this.world, dirX, dirY, speed * speedFactor(this.world, feetZ), safeDt, undefined, this.sectorIndex);
     }
+    const gravity = this.player.gravity;
+    if (submerged) this.player.gravity = gravity * gravityFactor(this.world, feetZ);
     updateVerticalSector(this.player, this.world, safeDt, this.sectorIndex);
+    this.player.gravity = gravity;
+    // Agua (MVP T1): avanza el scroll UV del plano.
+    this.water?.update(safeDt);
     // Sprites animados (F5): avanza los relojes de frame de las animaciones.
     if (this.spriteAnimator) this.spriteAnimator.update(safeDt);
     // Oído espacial y emisores que siguen a los sprites. El audio es OPCIONAL y

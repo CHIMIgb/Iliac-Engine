@@ -101,6 +101,17 @@ export interface ProjectMusic {
   bpm?: number;
 }
 
+export interface ProjectWater {
+  /** Altura del plano de agua en unidades del motor (z como altura). */
+  level: number;
+  /** Transparencia 0–1 (default 0.65). */
+  opacity?: number;
+  /** Color del agua "#rrggbb". */
+  tint?: string;
+  /** Velocidad de scroll UV (default 0.02). */
+  scrollSpeed?: number;
+}
+
 export interface ProjectWorld {
   vertices: ProjectVertex[];
   sectors: ProjectSector[];
@@ -112,6 +123,7 @@ export interface ProjectWorld {
   camera?: { start?: { x: number; y: number; yaw?: number; pitch?: number } };
   render?: { fov?: number; fog?: number; fogColor?: number; sky?: number };
   sky?: ProjectSky;
+  water?: ProjectWater;
 }
 
 export interface ProjectJson {

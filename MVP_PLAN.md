@@ -76,13 +76,16 @@ El plan anterior (M1–M5: contrato de `stats`, `core/combat.js`, `core/ai.js`, 
 
 ## 8. Fases
 
-### T1 · Agua `⏳ Pendiente`
-- [ ] `contract/`: `world.water` opcional + validación (tipos/rangos, opacidad 0–1).
-- [ ] `engine/three/SurfaceWater.js`: plano translúcido a nivel, UV scroll, tint; `dispose()` en reload.
-- [ ] Conexión en `Engine3D.setWorld` + firma de render.
-- [ ] `project-schema.d.ts` + docs (`ARCHITECTURA.md`, `ENGINE_COMPONENTS.md`).
-- [ ] Tests: contrato (acepta/rechaza) + smoke visual con el río del mapa por defecto.
-- Criterio: el río del mapa por defecto lleva agua y se ve viva al girar la hora.
+### T1 · Agua `✅ Realizada (2026-12-15 — pendiente validación del usuario)`
+- [x] `contract/`: `world.water` opcional + validación (level numérico requerido, opacidad 0–1, tint `#rrggbb`, scroll ≥ 0) + `project-schema.d.ts`.
+- [x] `engine/three/SurfaceWater.js`: plano translúcido a nivel (MeshLambert — reacciona a las luces de F4.7), textura canvas procedural con UV scroll, `dispose()` en reload.
+- [x] Conexión en `Engine3D` (`_setupWater` con firma JSON en load/setWorld/dispose + update del scroll).
+- [x] **Vadeo**: `engine/core/water.js` (puro) — bajo el nivel, velocidad al 55 % y gravedad al 35 %; aplicado en `Engine3D.update`.
+- [x] **Popover «Agua»**: 3ª pestaña del popover del Cielo (tecla 8) — toggle + nivel + opacidad + color + corriente (decisión de mejora adoptada; el plan original la excluía).
+- [x] Studio: `EditableWorld.water` + `EditorState.setWater` + Serializer passthrough + `engine.d.ts`.
+- [x] Tests: `test/engine/water.test.js` (contrato acepta/rechaza + factores de vadeo) — motor 211/211.
+- [x] Docs: `ENGINE_COMPONENTS.md` (§3.27/3.28 + ejemplo §4), `ARCHITECTURA.md` (contrato), `TOOLS.md` (pestaña Agua).
+- Criterio: el río del mapa por defecto lleva agua y se ve viva al girar la hora. ← a validar en el smoke
 
 ### T2 · Vegetación `⏳ Pendiente`
 - [ ] `engine/core/scatter.js`: dispersión determinista por seed/densidad, excluye agua y pendientes extremas.

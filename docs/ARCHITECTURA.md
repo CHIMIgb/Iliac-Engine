@@ -88,6 +88,7 @@ Vive en `contract/` como **JS vanilla puro** (`project-schema.js`, 216 líneas) 
     textures?: { [key]: ruta | color hex }
     spriteAnims?: { [id]: { frames: string[], fps?, loop? } }
     sky?:      { set, frame?, style: 'classic' } | { style: 'realista', hour, dayLengthSec, ... }
+    water?:    { level, opacity?, tint?: '#rrggbb', scrollSpeed? }   // plano translúcido animado (MVP T1); vadeo en core/water.js
   }
   audio?:  [{ id, src, bus: music|sfx|ambience|voice, loop?, volume?, spatial?, variations?, layers? }]
   music?:  { id, intensity: 0|1|2, bpm? }

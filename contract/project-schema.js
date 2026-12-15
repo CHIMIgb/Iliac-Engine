@@ -117,6 +117,28 @@ export function validateProject(project) {
     }
   }
 
+  // Agua (MVP T1): world.water = { level, opacity?, tint?, scrollSpeed? } opcional.
+  // Aditivo: sin water no hay plano de agua (comportamiento actual).
+  if (world.water != null) {
+    if (typeof world.water !== 'object' || Array.isArray(world.water)) {
+      errors.push('"world.water" debe ser un objeto { level, opacity?, tint?, scrollSpeed? }');
+    } else {
+      const w = world.water;
+      if (typeof w.level !== 'number' || !Number.isFinite(w.level)) {
+        errors.push('"world.water.level" debe ser un número (altura del plano en unidades del motor)');
+      }
+      if (w.opacity != null && !(typeof w.opacity === 'number' && w.opacity > 0 && w.opacity <= 1)) {
+        errors.push('"world.water.opacity" debe ser un número 0–1');
+      }
+      if (w.tint != null && !(typeof w.tint === 'string' && /^#[0-9a-fA-F]{6}$/.test(w.tint))) {
+        errors.push('"world.water.tint" debe ser un color hex "#rrggbb"');
+      }
+      if (w.scrollSpeed != null && !(typeof w.scrollSpeed === 'number' && w.scrollSpeed >= 0)) {
+        errors.push('"world.water.scrollSpeed" debe ser un número >= 0');
+      }
+    }
+  }
+
   const vertexIds = new Set((world.vertices || []).map((v) => v.id));
   const sectorIds = new Set((world.sectors || []).map((s) => s.id));
 

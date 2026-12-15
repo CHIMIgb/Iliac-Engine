@@ -181,6 +181,12 @@ export class EditorState {
     this.notify();
   }
 
+  /** Agua (MVP T1): configuración del plano translúcido, o null (sin agua). */
+  setWater(cfg: NonNullable<EditableWorld['water']> | null): void {
+    this.world.water = cfg;
+    this.notify();
+  }
+
   // ─────────────────────────────────────────────────
   // Audio (project.audio / project.music) — herramienta 9
   // ─────────────────────────────────────────────────
