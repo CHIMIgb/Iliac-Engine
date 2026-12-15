@@ -1,4 +1,4 @@
-/* --- Panel colapsable --- */
+/* --- Panel colapsable ("Calm Dark") --- */
 .panel {
   display: flex;
   flex-direction: column;
@@ -10,10 +10,11 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-hairline);
   cursor: pointer;
   user-select: none;
   flex-shrink: 0;
+  transition: background var(--dur-fast) var(--ease-out);
 }
 
 .panel__header:hover {
@@ -25,7 +26,7 @@
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
 }
 
 .panel__body {
@@ -39,45 +40,66 @@
 }
 
 /* --- Botones --- */
+/* Variantes: primary (acento), secondary (filled), ghost, danger, icon.
+   Estados completos: hover/active/focus-visible/disabled. Transición corta. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-family: var(--font-ui);
   font-size: var(--font-size-sm);
   font-weight: 500;
   padding: var(--space-1) var(--space-2);
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
   line-height: 1;
   white-space: nowrap;
 }
 
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .btn:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
-/* Variantes */
+/* Primaria: la única que lleva el acento lleno. */
 .btn--primary {
   background: var(--accent-primary);
   color: var(--text-inverse);
 }
 .btn--primary:hover:not(:disabled) {
-  background: #7ba8f0;
+  background: color-mix(in srgb, var(--accent-primary) 88%, #ffffff);
+}
+.btn--primary:active:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-primary) 80%, #000000);
 }
 
+/* Secundaria: filled de superficie + hairline. */
 .btn--secondary {
   background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
   color: var(--text-primary);
 }
 .btn--secondary:hover:not(:disabled) {
   background: var(--bg-hover);
+  border-color: var(--border-hairline-strong);
+}
+.btn--secondary:active:not(:disabled) {
+  background: var(--bg-active);
 }
 
+/* Ghost: invisible hasta el hover. */
 .btn--ghost {
   background: transparent;
   color: var(--text-secondary);
@@ -86,19 +108,28 @@
   background: var(--bg-hover);
   color: var(--text-primary);
 }
+.btn--ghost:active:not(:disabled) {
+  background: var(--bg-active);
+}
 
+/* Danger: lleno, solo acciones destructivas. */
 .btn--danger {
   background: var(--accent-danger);
   color: var(--text-inverse);
 }
 .btn--danger:hover:not(:disabled) {
-  background: #e07a9c;
+  background: color-mix(in srgb, var(--accent-danger) 88%, #ffffff);
+}
+.btn--danger:active:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-danger) 80%, #000000);
 }
 
+/* Icono (toolbar): transparente; activo = tinte suave del acento (calm). */
 .btn--icon {
   width: 28px;
   height: 28px;
   padding: 0;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
 }
@@ -106,12 +137,15 @@
   background: var(--bg-hover);
   color: var(--text-primary);
 }
+.btn--icon:active:not(:disabled) {
+  background: var(--bg-active);
+}
 .btn--icon.active {
-  background: var(--accent-primary);
-  color: var(--text-inverse);
+  background: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+  color: var(--accent-primary);
 }
 
-/* TamaÃ±os */
+/* Tamaños */
 .btn--sm {
   height: 24px;
   font-size: var(--font-size-xs);
@@ -131,6 +165,8 @@
 }
 
 /* --- Toast --- */
+/* Flotante: bg-elevated + hairline + sombra única; el color viene del ICONO,
+   no del fondo (calm: los semáforos no pintan superficies enteras). */
 .toast-container {
   position: fixed;
   top: var(--space-4);
@@ -148,59 +184,55 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
   font-size: var(--font-size-base);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-float);
   pointer-events: auto;
-  animation: toast-in 0.2s ease-out;
+  animation: toast-in var(--dur-base) var(--ease-out);
 }
 
-.toast--success {
-  background: var(--accent-success);
-  color: var(--text-inverse);
+.toast svg {
+  flex-shrink: 0;
 }
-.toast--warning {
-  background: var(--accent-warning);
-  color: var(--text-inverse);
-}
-.toast--error {
-  background: var(--accent-danger);
-  color: var(--text-inverse);
-}
-.toast--info {
-  background: var(--accent-info);
-  color: var(--text-inverse);
-}
+
+.toast--success svg:first-child { color: var(--accent-success); }
+.toast--warning svg:first-child { color: var(--accent-warning); }
+.toast--error svg:first-child { color: var(--accent-danger); }
+.toast--info svg:first-child { color: var(--accent-info); }
 
 .toast--exit {
-  animation: toast-out 0.2s ease-in forwards;
+  animation: toast-out var(--dur-fast) ease-in forwards;
 }
 
 @keyframes toast-in {
-  from { opacity: 0; transform: translateX(20px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes toast-out {
-  from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(20px); }
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-4px); }
 }
 
 /* --- Input --- */
 .input {
   background: var(--bg-input);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
   color: var(--text-primary);
   font-family: var(--font-ui);
   font-size: var(--font-size-base);
   padding: var(--space-1) var(--space-2);
   outline: none;
   width: 100%;
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .input:focus {
   border-color: var(--border-focus);
+  box-shadow: var(--focus-ring);
 }
 
 .input--number {
@@ -218,10 +250,9 @@
   height: 18px;
   padding: 0 var(--space-1);
   background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: 3px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
   font-family: var(--font-code);
   font-size: 9px;
   color: var(--text-muted);
 }
-

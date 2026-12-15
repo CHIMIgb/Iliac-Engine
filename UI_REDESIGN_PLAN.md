@@ -68,11 +68,11 @@ Descartadas: bento grids (dashboards), glassmorphism/blur (ruidoso y caro junto 
 - [ ] Botones del toolbar con estados suaves → **movido a F3** (viven en `components.css`, su archivo; evitar doble toque).
 - Criterio: shell profesional; herramientas intactas.
 
-### F3 · Componentes `⏳ Pendiente`
-- [ ] Botones: unificar variantes (`--primary/--secondary/--ghost/--danger/--icon`) con estados completos y radios 6 px.
-- [ ] Panel colapsable: header con letter-spacing, chevron suave.
-- [ ] Toasts: entry suave, icono por tipo (lucide), hairline + sombra flotante.
-- [ ] Inputs, kbd, checkbox, scrollbar.
+### F3 · Componentes `✅ Realizada (2026-12-14 — pendiente validación del usuario)`
+- [x] Botones unificados (`primary/secondary/ghost/danger/icon`) con estados completos (hover/active/focus-visible/disabled), radios 6 px, transiciones con tokens; activo del toolbar = tinte suave del acento (calm).
+- [x] Panel colapsable: hairline + title con letter-spacing 0.6px.
+- [x] Toasts: fondo `bg-elevated` + hairline + `shadow-float`, **icono lucide por tipo** (`ui/Toast.ts`); los semáforos ya no pintan el fondo entero.
+- [x] Inputs con focus ring suave; kbd con hairline; hover de scrollbar más visible.
 - Criterio: coherencia total en controles.
 
 ### F4 · Modales y overlays `⏳ Pendiente`

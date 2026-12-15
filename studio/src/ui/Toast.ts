@@ -1,9 +1,21 @@
 /**
  * Toast — notificaciones efímeras.
  * Tipos: success (3s), warning (5s), error (manual), info (3s).
+ * "Calm Dark": fondo elevado + hairline; el color viene del icono lucide,
+ * no del fondo (los semáforos no pintan superficies enteras).
  */
 
+import { Icon } from './Icon';
+
 export type ToastType = 'success' | 'warning' | 'error' | 'info';
+
+/** Icono lucide por tipo de toast. */
+const TOAST_ICONS: Record<ToastType, string> = {
+  success: 'check-circle',
+  warning: 'alert-triangle',
+  error: 'x-circle',
+  info: 'info',
+};
 
 let container: HTMLDivElement | null = null;
 
@@ -19,7 +31,10 @@ function ensureContainer(): HTMLDivElement {
 export function showToast(message: string, type: ToastType = 'info', duration?: number): void {
   const el = document.createElement('div');
   el.className = `toast toast--${type}`;
-  el.textContent = message;
+  el.appendChild(Icon(TOAST_ICONS[type], 14));
+  const text = document.createElement('span');
+  text.textContent = message;
+  el.appendChild(text);
 
   ensureContainer().appendChild(el);
 
