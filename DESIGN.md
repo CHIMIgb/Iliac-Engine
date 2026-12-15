@@ -20,7 +20,7 @@
 
 ## 2. Paleta de Colores
 
-> **Rediseño "Calm Dark" (2026-12-14, `UI_REDESIGN_PLAN.md` F1):** la profundidad se lee por una **escalera de superficies por luminancia** (de oscuro a claro), no por sombras ni bordes duros. Base Catppuccin Mocha reajustada; bordes **hairline** translúcidos.
+> **Rediseño "Calm Dark" (2026-12-14, `planes-realizados/UI_REDESIGN_PLAN.md` F1):** la profundidad se lee por una **escalera de superficies por luminancia**(de oscuro a claro), no por sombras ni bordes duros. Base Catppuccin Mocha reajustada; bordes **hairline** translúcidos.
 
 ### Escalera de superficies (de oscuro a claro)
 
@@ -435,7 +435,7 @@ Sistema de iconos basado en **lucide** (SVG inline, 16×16 y 20×20).
 
 ## 10. ~~Evolución UI: Tweakpane~~ → **CANCELADO (2026-12-14)**
 
-> **Decisión del usuario: Tweakpane queda cancelado — todo el Studio es vanilla CSS/TS.** Esta fase fue absorbida y sustituida por el **rediseño UI/UX completo** con el lenguaje "Calm Dark" (Linear/Raycast): plan maestro en **`UI_REDESIGN_PLAN.md`** (F1 Tokens → F6 Pulido). El contenido original de esta sección (§10.1–§10.5) queda solo como registro histórico de los principios que inspiraron ese rediseño; las integraciones `--tp-*` no se implementarán.
+> **Decisión del usuario: Tweakpane queda cancelado — todo el Studio es vanilla CSS/TS.** Esta fase fue absorbida y sustituida por el **rediseño UI/UX completo** con el lenguaje "Calm Dark" (Linear/Raycast): plan maestro en **`planes-realizados/UI_REDESIGN_PLAN.md`** (F1 Tokens → F6 Pulido, completado 2026-12-14). El contenido original de esta sección (§10.1–§10.5) queda solo como registro histórico de los principios que inspiraron ese rediseño; las integraciones `--tp-*` no se implementarán.
 
 > **Estado: ⏳ PENDIENTE — se implementa DESPUÉS de cerrar `SPRITE_TOOL_PLAN.md` (F5 completo,
 > fases D/E).** Vinculado en ROADMAP §12. No tocar componentes existentes hasta entonces.
