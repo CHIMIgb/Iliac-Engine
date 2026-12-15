@@ -9,7 +9,8 @@
  */
 import * as THREE from 'three';
 
-/** Textura de ruido suave y determinista para el scroll del agua. */
+/** Textura de "olas" procedural y determinista: parches claros y oscuros con
+ *  contraste suficiente para que el scroll UV se note como corriente. */
 function makeWaterTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
@@ -22,19 +23,31 @@ function makeWaterTexture() {
     seed = (seed * 1103515245 + 12345) % 2147483648;
     return seed / 2147483648;
   };
-  for (let i = 0; i < 48; i++) {
+  // Parches oscuros (se verán como franjas del color del agua más denso).
+  for (let i = 0; i < 26; i++) {
     const x = rand() * 128;
     const y = rand() * 128;
-    const r = 6 + rand() * 18;
+    const r = 8 + rand() * 22;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, 'rgba(255,255,255,0.30)');
+    g.addColorStop(0, 'rgba(0,0,0,0.38)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+  // Destellos claros encima (ripples iluminados).
+  for (let i = 0; i < 30; i++) {
+    const x = rand() * 128;
+    const y = rand() * 128;
+    const r = 4 + rand() * 12;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,0.55)');
     g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(24, 24);
+  tex.repeat.set(10, 10); // ondas de ~10-20 m: la deriva se aprecia a esta escala
   return tex;
 }
 
