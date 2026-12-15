@@ -14,10 +14,12 @@
 
 import { Icon } from '../ui/Icon';
 import { showToast } from '../ui/Toast';
-import { assetIdFromFileName, collectMissingFrameKeys, cropRegion, frameKeyFromFile, textureKeyFor, visibleFrameKeys } from './frames';
+import { assetIdFromFileName, collectMissingFrameKeys, cropRegion, frameKeyFromFile, textureKeyFor } from './frames';
 import { detectSprites } from './detectSprites';
 import { gridRects, cellSize } from './gridSlice';
 import { defaultAnimTemplate, buildSpriteAnims, reorderFrames, removeFrameIndices, availableFrames, mirrorAnimName, buildMirroredAnim, clampFps, MIN_FPS, MAX_FPS } from './animator';
+import { PreviewPlayer } from './previewPlayer';
+import { BibliotecaUI } from './biblioteca';
 import type { AnimSpec, SpriteAnimsOutput } from './animator';
 import type { SpriteLibrarySnapshot, PixelImage, Rect } from './types';
 import { assetUrl } from '../io/assetApi';
@@ -91,21 +93,14 @@ export class SpriteToolUI {
   private step3: HTMLDivElement;
   private animSpecs: AnimSpec[] = [];
   private activeAnim = 0;
-  // Preview de reproducción (▶/⏸), acumulador de tiempo para avanzar frames.
-  private previewRunning = false;
-  private previewElapsed = 0;
-  private rafId = 0;
-  private lastTs = 0;
   private step3AnimsList: HTMLDivElement;
   private step3PreviewImg: HTMLImageElement;
+  private previewPlayer!: PreviewPlayer;
   private step3FramesGrid: HTMLDivElement;
   private step3Status: HTMLDivElement;
-  // Paso 4 (Biblioteca, Fase D): sprites + animaciones guardados en el proyecto.
-  private step4: HTMLDivElement;
-  private libraryGrid: HTMLDivElement;
-  // Paso 5 (Mis Sprites, Fase F): sprites físicos de la cuenta (assets API).
-  private step5: HTMLDivElement;
-  private mySpritesGrid: HTMLDivElement;
+  // Paso 4 (Biblioteca, Fase D) y Paso 5 (Mis Sprites, Fase F): su render
+  // vive en biblioteca.ts; aquí solo se navega y se inyecta el contexto.
+  private biblioteca!: BibliotecaUI;
   private footer: HTMLElement;
   private addFrameBtn: HTMLButtonElement;
   private addFrameMenu: HTMLDivElement;
@@ -403,12 +398,12 @@ export class SpriteToolUI {
     this.step3PlayBtn.className = 'btn btn--secondary btn--sm';
     this.step3PlayBtn.textContent = '▶';
     this.step3PlayBtn.title = 'Reproducir / pausar (también con espacio)';
-    this.step3PlayBtn.addEventListener('click', () => this.togglePreview());
+    this.step3PlayBtn.addEventListener('click', () => this.previewPlayer.toggle());
     const stepBtn = document.createElement('button');
     stepBtn.className = 'btn btn--secondary btn--sm';
     stepBtn.title = 'Avanza un frame';
     stepBtn.appendChild(Icon('skip-forward', 14));
-    stepBtn.addEventListener('click', () => this.stepFrame());
+    stepBtn.addEventListener('click', () => this.previewPlayer.step());
     // Espejo de la anim activa (7f): voltea cada frame y crea `${name}_mirror`
     // para animar hacia la izquierda sin tocar el motor.
     this.step3MirrorBtn = document.createElement('button');
@@ -447,6 +442,13 @@ export class SpriteToolUI {
 
     previewCtl.append(this.step3PlayBtn, stepBtn, this.step3MirrorBtn, nameField, fpsField, loopLbl);
     previewRow.append(this.step3PreviewImg, previewCtl);
+
+    // Reproductor del preview: el estado de reproducción vive en previewPlayer.ts.
+    this.previewPlayer = new PreviewPlayer(this.step3PreviewImg, this.step3PlayBtn, {
+      frames: () => this.activeAnimFrameUrls(),
+      fps: () => this.animSpecs[this.activeAnim]?.fps ?? 0,
+      loop: () => this.animSpecs[this.activeAnim]?.loop ?? false,
+    });
 
     const framesTitle = document.createElement('div');
     framesTitle.className = 'sprite-tool__label';
@@ -524,49 +526,25 @@ export class SpriteToolUI {
     animLayout.append(animSide, animMain);
     this.step3.append(animLayout, this.assignRow);
 
-    // ── Paso 4: Biblioteca (Fase D) ── sprites + animaciones guardadas.
-    // Solo lectura + 2 acciones (reasignar, cargar al animador); sin corte,
-    // sin animación, sin preview, sin cabeceras: en este tab solo se ve el
-    // contenido guardado (mensaje de estado vacío, o las cards en D3).
-    // VIVE FUERA del wizardBody: la Biblioteca oculta el wizard completo,
-    // así que no puede ser hija de ese contenedor.
-    this.step4 = document.createElement('div');
-    this.step4.className = 'sprite-tool__step';
-    this.step4.hidden = true;
-
-    this.libraryGrid = document.createElement('div');
-    this.libraryGrid.className = 'sprite-tool__library';
-    // Header con botón Refrescar: repinta la Biblioteca sin cambiar de tab
-    // (útil tras guardar animaciones en el Paso 3 y volver a mirarlas).
-    const libHeader = document.createElement('div');
-    libHeader.className = 'sprite-tool__library-header';
-    const libTitle = document.createElement('span');
-    libTitle.className = 'sprite-tool__library-name';
-    libTitle.textContent = 'Animaciones del proyecto';
-    const refreshBtn = document.createElement('button');
-    refreshBtn.className = 'btn btn--ghost btn--sm sprite-tool__refresh';
-    refreshBtn.title = 'Refrescar la Biblioteca';
-    refreshBtn.appendChild(Icon('refresh-cw', 14));
-    refreshBtn.addEventListener('click', () => this.renderLibraryStep());
-    libHeader.append(libTitle, refreshBtn);
-    this.step4.append(libHeader, this.libraryGrid);
-
-    // ── Paso 5: Mis Sprites (Fase F) ── sprites físicos subidos a la cuenta
-    // (GET /api/assets?tipo=sprite): solo lectura + 2 acciones (cargar al
-    // animador, eliminar). VIVE FUERA del wizardBody, igual que la Biblioteca.
-    this.step5 = document.createElement('div');
-    this.step5.className = 'sprite-tool__step';
-    this.step5.hidden = true;
-
-    this.mySpritesGrid = document.createElement('div');
-    this.mySpritesGrid.className = 'sprite-tool__library';
-    this.step5.appendChild(this.mySpritesGrid);
+    // ── Paso 4: Biblioteca (Fase D) + Paso 5: Mis Sprites (Fase F) ──
+    // El render de ambas pestañas vive en biblioteca.ts (spriteToolUI sigue
+    // siendo dueño del estado del wizard y de las acciones que lo mutan).
+    this.biblioteca = new BibliotecaUI({
+      getSnapshot: () => this.getProjectSnapshot(),
+      worldSprites: () => this.worldSpriteOptions,
+      getAssign: () => this.onAssignSprite,
+      onLoadAnim: (name) => void this.loadLibraryAnim(name),
+      onLoadSprite: (asset) => void this.loadMySprite(asset),
+      getListSprites: () => this.onListMySprites,
+      getDeleteSprite: () => this.onDeleteSprite,
+      getDeleteAnim: () => this.onDeleteAnim,
+    });
 
     body.append(this.step1, this.step2, this.step3);
     modal.appendChild(body);
     // Biblioteca y Mis Sprites como hijas directas del modal (no del wizard body).
-    modal.appendChild(this.step4);
-    modal.appendChild(this.step5);
+    modal.appendChild(this.biblioteca.step4);
+    modal.appendChild(this.biblioteca.step5);
 
     // Pie (solo visible en los pasos de corte/animación; la Biblioteca es
     // lectura exclusiva de lo guardado, sin acciones de corte ni animación).
@@ -644,7 +622,7 @@ export class SpriteToolUI {
   }
 
   close(): void {
-    this.stopPreview();
+    this.previewPlayer.stop();
     this.overlay.remove();
     document.removeEventListener('keydown', this.onKey);
     // Liberar recursos del preview y del bitmap original.
@@ -676,16 +654,16 @@ export class SpriteToolUI {
     this.step1.hidden = !inLibrary && !inMySprites && i !== 0;
     this.step2.hidden = !inLibrary && !inMySprites && i !== 1;
     this.step3.hidden = !inLibrary && !inMySprites && i !== 2;
-    this.step4.hidden = !inLibrary;
-    this.step5.hidden = !inMySprites;
-    this.stopPreview();
+    this.biblioteca.step4.hidden = !inLibrary;
+    this.biblioteca.step5.hidden = !inMySprites;
+    this.previewPlayer.stop();
     if (inLibrary) {
-      this.renderLibraryStep();
+      this.biblioteca.renderLibrary();
     } else if (inMySprites) {
-      void this.renderMySpritesStep();
+      void this.biblioteca.renderMySprites();
     } else if (i === 2) {
       this.renderStep3();
-      this.previewElapsed = 0;
+      this.previewPlayer.reset();
     }
   }
 
@@ -941,8 +919,8 @@ export class SpriteToolUI {
   /** Selecciona una animación y refresca el editor/preview. */
   private selectAnim(i: number): void {
     this.activeAnim = i;
-    this.stopPreview();
-    this.previewElapsed = 0;
+    this.previewPlayer.stop();
+    this.previewPlayer.reset();
     this.renderStep3();
   }
 
@@ -979,8 +957,8 @@ export class SpriteToolUI {
     }
     this.animSpecs.splice(i, 1);
     if (this.activeAnim >= this.animSpecs.length) this.activeAnim = this.animSpecs.length - 1;
-    this.stopPreview();
-    this.previewElapsed = 0;
+    this.previewPlayer.stop();
+    this.previewPlayer.reset();
     this.renderStep3();
   }
 
@@ -1010,25 +988,11 @@ export class SpriteToolUI {
     });
   }
 
-  /** Índice del frame que se muestra en el preview (según tiempo transcurrido). */
-  private previewFrameIndex(): number {
+  /** DataURLs de los frames de la anim activa (para el PreviewPlayer). */
+  private activeAnimFrameUrls(): string[] {
     const spec = this.animSpecs[this.activeAnim];
-    if (!spec || spec.frameIndices.length === 0) return 0;
-    const raw = Math.floor(this.previewElapsed * (spec.fps || 0.0001));
-    // fps válido (clamp 1–60) → mod (loop) o clamp (sin loop).
-    if (spec.loop) {
-      return raw % spec.frameIndices.length;
-    }
-    return Math.min(spec.frameIndices.length - 1, raw);
-  }
-
-  /** Frame actual en dataURL (o vacío si no hay). */
-  private currentPreviewDataUrl(): string {
-    const spec = this.animSpecs[this.activeAnim];
-    if (!spec) return '';
-    const idx = this.previewFrameIndex();
-    const frame = this.allFrames()[spec.frameIndices[idx] ?? -1];
-    return frame ? frame.dataUrl : '';
+    if (!spec) return [];
+    return spec.frameIndices.map((i) => this.allFrames()[i]?.dataUrl ?? '');
   }
 
   /** Repinta el editor completo del Paso 3. */
@@ -1054,7 +1018,7 @@ export class SpriteToolUI {
     this.renderAnimsList();
     this.renderActiveFrames();
     this.renderAddFrameMenu();
-    this.updatePreviewImage();
+    this.previewPlayer.update();
   }
 
   /** Thumbs de la anim activa con drag & drop HTML5 nativo (reordenar). */
@@ -1103,7 +1067,7 @@ export class SpriteToolUI {
         if (!Number.isNaN(from) && spec) {
           spec.frameIndices = reorderFrames(spec.frameIndices, from, pos);
           this.renderActiveFrames();
-          this.updatePreviewImage();
+          this.previewPlayer.update();
         }
       });
       this.step3FramesGrid.appendChild(cell);
@@ -1187,157 +1151,6 @@ export class SpriteToolUI {
 /** Pinta el Paso 4 (Biblioteca, Fase D): animaciones guardadas del proyecto
  *  como cards con nombre + meta + mini-thumbs de sus frames. Solo lectura:
  *  las acciones (reasignar a sprite, cargar al animador) llegan en D4/D5. */
-private renderLibraryStep(): void {
-  this.libraryGrid.textContent = '';
-  const snapshot = this.getProjectSnapshot();
-  if (!snapshot) {
-    this.libraryGrid.appendChild(this.libraryMessage('La Biblioteca no está conectada al proyecto.'));
-    return;
-  }
-  const animNames = Object.keys(snapshot.spriteAnims);
-  if (animNames.length === 0) {
-    const textures = Object.keys(snapshot.textures);
-    this.libraryGrid.appendChild(this.libraryMessage(
-      textures.length === 0
-        ? 'Aún no hay sprites ni animaciones guardadas en el proyecto.'
-        : `Hay ${textures.length} textura(s) guardada(s) pero ninguna animación todavía. Crea una en el Paso 3.`,
-    ));
-    return;
-  }
-  for (const name of animNames) {
-    this.libraryGrid.appendChild(this.renderLibraryCard(snapshot, name));
-  }
-}
-
-/** Mensaje de estado de la Biblioteca (vacío / sin conexión). */
-private libraryMessage(text: string): HTMLDivElement {
-  const msg = document.createElement('div');
-  msg.className = 'sprite-tool__cut-status sprite-tool__cut-status--warn';
-  msg.textContent = text;
-  return msg;
-}
-
-/** Card de una animación guardada: nombre + meta (nº de frames, fps,
- *  bucle/una vez) y mini-thumbs desde `world.textures`. */
-private renderLibraryCard(snapshot: SpriteLibrarySnapshot, name: string): HTMLDivElement {
-  const anim = snapshot.spriteAnims[name];
-  if (!anim) return this.libraryMessage('Animación no encontrada');
-  const card = document.createElement('div');
-  card.className = 'sprite-tool__library-card';
-
-  const head = document.createElement('div');
-  head.className = 'sprite-tool__library-head';
-  const title = document.createElement('span');
-  title.className = 'sprite-tool__library-name';
-  title.textContent = name;
-  const meta = document.createElement('span');
-  meta.className = 'sprite-tool__library-meta';
-  meta.textContent = `${anim.frames.length} frame(s) · ${anim.fps ?? 8} fps · ${anim.loop === false ? 'una vez' : 'bucle'}`;
-  // Fase G: eliminar la animación del proyecto (y sus sprites del mundo).
-  const delBtn = document.createElement('button');
-  delBtn.className = 'btn btn--icon sprite-tool__library-delete';
-  delBtn.title = 'Eliminar esta animación del proyecto y sus sprites del mundo';
-  delBtn.appendChild(Icon('trash', 14));
-  delBtn.addEventListener('click', () => {
-    const ok = window.confirm(
-      `¿Eliminar la animación «${name}» del proyecto? También se eliminarán los sprites del mundo que la usan y sus texturas huérfanas.`,
-    );
-    if (!ok) return;
-    if (!this.onDeleteAnim) {
-      showToast('La Biblioteca no está conectada al proyecto', 'warning');
-      return;
-    }
-    Promise.resolve(this.onDeleteAnim(name))
-      .then(() => this.renderLibraryStep())
-      .catch(() => this.renderLibraryStep());
-  });
-  head.append(title, meta, delBtn);
-  card.appendChild(head);
-
-  const thumbs = document.createElement('div');
-  thumbs.className = 'sprite-tool__library-thumbs';
-  for (const frameKey of visibleFrameKeys(snapshot.textures, anim.frames)) {
-    const src = snapshot.textures[frameKey];
-    if (typeof src !== 'string') continue; // color puro, sin thumb
-    const thumb = document.createElement('img');
-    thumb.className = 'sprite-tool__library-thumb';
-    thumb.src = src;
-    thumb.alt = frameKey;
-    thumb.draggable = false;
-    thumbs.appendChild(thumb);
-  }
-  if (thumbs.children.length === 0) {
-    const none = document.createElement('span');
-    none.className = 'sprite-tool__library-meta';
-    none.textContent = 'Sin frames visibles';
-    thumbs.appendChild(none);
-  }
-  card.appendChild(thumbs);
-  // D4: reasignar esta anim guardada a un sprite del mundo (reutiliza el
-  // puente onAssignSprite del Paso 3 y la misma fuente de datos del select).
-  card.appendChild(this.renderLibraryAssignRow(name));
-  return card;
-}
-
-/** Fila de acción de la Biblioteca (D4+D5): select de ENTIDADES del mundo +
- *  botón «Asignar a entidad» (D4) y botón «Cargar al animador» (D5). El
- *  primero va conectado al callback `onAssignSprite` ya existente (→
- *  doc.assignEntityAnim: la entidad adopta la anim, su textura y su escala);
- *  el segundo llama a `loadLibraryAnim`. La parte de asignación depende de
- *  entidades en el mundo; «Cargar al animador» siempre está. */
-private renderLibraryAssignRow(animName: string): HTMLDivElement {
-  const row = document.createElement('div');
-  row.className = 'sprite-tool__library-actions';
-  if (this.worldSpriteOptions.length === 0) {
-    const hint = document.createElement('span');
-    hint.className = 'sprite-tool__library-meta';
-    hint.textContent = 'No hay entidades en el mundo. Colócalas con la herramienta Entidades.';
-    row.appendChild(hint);
-  } else {
-    const select = document.createElement('select');
-    select.className = 'sprite-tool__input sprite-tool__select';
-    select.title = 'Entidad del mundo que mostrará esta animación';
-    const placeholder = document.createElement('option');
-    placeholder.value = '';
-    placeholder.textContent = 'Elegir entidad…';
-    select.appendChild(placeholder);
-    for (const it of this.worldSpriteOptions) {
-      const opt = document.createElement('option');
-      opt.value = it.id;
-      opt.textContent = it.label;
-      select.appendChild(opt);
-    }
-    // Con muchas entidades visibles el select nativo se vuelve listbox con
-    // scroll (size > 1 muestra la barra; 8 filas es una altura cómoda).
-    if (select.options.length > 8) select.size = 8;
-    const btn = document.createElement('button');
-    btn.className = 'btn btn--secondary btn--sm';
-    btn.textContent = 'Asignar a entidad';
-    btn.addEventListener('click', () => {
-      const sid = select.value;
-      if (!sid) {
-        showToast('Elige una entidad primero', 'warning');
-        return;
-      }
-      if (!this.onAssignSprite) {
-        showToast('La Biblioteca no está conectada al proyecto', 'warning');
-        return;
-      }
-      this.onAssignSprite(sid, animName);
-    });
-    row.append(select, btn);
-  }
-  const loadBtn = document.createElement('button');
-  loadBtn.className = 'btn btn--secondary btn--sm';
-  loadBtn.textContent = 'Cargar al animador';
-  loadBtn.title = 'Reconstruye los frames desde las texturas guardadas y salta al Paso 3 para duplicarla/editarla';
-  loadBtn.addEventListener('click', () => {
-    void this.loadLibraryAnim(animName);
-  });
-  row.appendChild(loadBtn);
-  return row;
-}
-
 /**
  * Carga una anim guardada al animador (D5): reconstruye sus frames desde las
  * texturas del proyecto (los que aún no estén cargados, dedupe por key),
@@ -1397,81 +1210,6 @@ private async loadLibraryAnim(name: string): Promise<void> {
   showToast(`Animación «${copyName}» cargada (${indexes.length} frames${msgSkipped})`, skipped > 0 ? 'warning' : 'success');
 }
 
-/** Pinta el Paso 5 (Mis Sprites, Fase F): sprites físicos subidos a la cuenta
- *  (GET /api/assets?tipo=sprite) como cards con thumb + nombre + acciones
- *  (cargar al animador, eliminar). Solo lectura; sin corte ni animación. */
-private async renderMySpritesStep(): Promise<void> {
-  this.mySpritesGrid.textContent = '';
-  if (!this.onListMySprites) {
-    this.mySpritesGrid.appendChild(this.libraryMessage('Mis Sprites no está conectado a la API.'));
-    return;
-  }
-  let assets: AssetMeta[];
-  try {
-    assets = await this.onListMySprites();
-  } catch (err) {
-    console.error('Error listando mis sprites:', err);
-    this.mySpritesGrid.appendChild(this.libraryMessage('No se pudieron cargar tus sprites. Revisa la conexión o vuelve a abrir el modal.'));
-    return;
-  }
-  if (assets.length === 0) {
-    this.mySpritesGrid.appendChild(this.libraryMessage(
-      'Aún no has subido sprites a tu cuenta. Cuando guardes frames en el Paso 3, aparecerán aquí.',
-    ));
-    return;
-  }
-  for (const asset of assets) {
-    this.mySpritesGrid.appendChild(this.renderMySpriteCard(asset));
-  }
-}
-
-/** Card de un sprite de la cuenta: thumb (URL pública del blob) + nombre +
- *  acciones «Cargar al animador» (Fase F) y «Eliminar» (este borra de la
- *  cuenta, no del proyecto). */
-private renderMySpriteCard(asset: AssetMeta): HTMLDivElement {
-  const card = document.createElement('div');
-  card.className = 'sprite-tool__library-card';
-
-  const head = document.createElement('div');
-  head.className = 'sprite-tool__library-head';
-  const title = document.createElement('span');
-  title.className = 'sprite-tool__library-name';
-  title.textContent = asset.nombre;
-  title.title = asset.nombre;
-  head.appendChild(title);
-  card.appendChild(head);
-
-  const thumbs = document.createElement('div');
-  thumbs.className = 'sprite-tool__library-thumbs';
-  const thumb = document.createElement('img');
-  thumb.className = 'sprite-tool__library-thumb';
-  thumb.src = assetUrl(asset.id);
-  thumb.alt = asset.nombre;
-  thumb.draggable = false;
-  thumbs.appendChild(thumb);
-  card.appendChild(thumbs);
-
-  const row = document.createElement('div');
-  row.className = 'sprite-tool__library-actions';
-  const loadBtn = document.createElement('button');
-  loadBtn.className = 'btn btn--secondary btn--sm';
-  loadBtn.textContent = 'Cargar al animador';
-  loadBtn.title = 'Reconstruye el frame desde el sprite de la cuenta y salta al Paso 3';
-  loadBtn.addEventListener('click', () => {
-    void this.loadMySprite(asset);
-  });
-  const delBtn = document.createElement('button');
-  delBtn.className = 'btn btn--danger btn--sm';
-  delBtn.textContent = 'Eliminar';
-  delBtn.title = 'Borra el sprite de tu cuenta (los proyectos que lo usen perderán la textura)';
-  delBtn.addEventListener('click', () => {
-    void this.deleteMySprite(asset);
-  });
-  row.append(loadBtn, delBtn);
-  card.appendChild(row);
-  return card;
-}
-
 /** Carga un sprite de la cuenta al animador (Fase F): descarga el blob
  *  público (URL del middleware de assets), lo convierte a PixelImage y lo
  *  añade como frame suelto con key derivada del nombre del asset (evitando
@@ -1499,28 +1237,6 @@ private async loadMySprite(asset: AssetMeta): Promise<void> {
   } catch (err) {
     console.error('Error cargando sprite de la cuenta:', err);
     showToast(`No se pudo cargar «${asset.nombre}»`, 'error');
-  }
-}
-
-/** Elimina un sprite de la cuenta (DELETE /api/assets/:id) con confirmación
- *  del usuario y refresca la lista. Los proyectos que ya lo usen pierden la
- *  textura (la URL del blob deja de servirse) — se avisa en el confirm. */
-private async deleteMySprite(asset: AssetMeta): Promise<void> {
-  if (!this.onDeleteSprite) {
-    showToast('Mis Sprites no está conectado a la API', 'warning');
-    return;
-  }
-  const ok = window.confirm(
-    `¿Eliminar «${asset.nombre}» de tu cuenta?\nLos proyectos que lo usen perderán esta textura.`,
-  );
-  if (!ok) return;
-  try {
-    await this.onDeleteSprite(asset.id);
-    showToast(`Sprite «${asset.nombre}» eliminado de la cuenta`, 'success');
-    void this.renderMySpritesStep();
-  } catch (err) {
-    console.error('Error eliminando sprite:', err);
-    showToast(`No se pudo eliminar «${asset.nombre}»`, 'error');
   }
 }
 
@@ -1637,61 +1353,6 @@ private async loadPixelFromDataUrl(url: string): Promise<PixelImage | null> {
     this.renderStep3();
     const msgSkipped = skipped > 0 ? `, ${skipped} omitidos` : '';
     showToast(added === 1 ? `1 frame suelto añadido${msgSkipped}` : `${added} frames sueltos añadidos${msgSkipped}`, skipped > 0 ? 'warning' : 'success');
-  }
-
-  /** Actualiza el <img> del preview con el frame activo. */
-  private updatePreviewImage(): void {
-    const url = this.currentPreviewDataUrl();
-    if (url) {
-      this.step3PreviewImg.src = url;
-      this.step3PreviewImg.hidden = false;
-    } else {
-      this.step3PreviewImg.hidden = true;
-    }
-  }
-
-  /** ▶ / ⏸ del preview. */
-  private togglePreview(): void {
-    if (this.previewRunning) this.stopPreview();
-    else this.startPreview();
-  }
-
-  private startPreview(): void {
-    const spec = this.animSpecs[this.activeAnim];
-    if (!spec || spec.frameIndices.length === 0) return;
-    this.previewRunning = true;
-    this.step3PlayBtn.textContent = '⏸';
-    this.previewElapsed = 0;
-    this.lastTs = performance.now();
-    this.rafId = requestAnimationFrame(this.tick);
-  }
-
-  private stopPreview(): void {
-    this.previewRunning = false;
-    this.step3PlayBtn.textContent = '▶';
-    cancelAnimationFrame(this.rafId);
-  }
-
-  private tick = (ts: number): void => {
-    if (!this.previewRunning) return;
-    const dt = Math.min(0.1, Math.max(0, (ts - this.lastTs) / 1000));
-    this.lastTs = ts;
-    this.previewElapsed += dt;
-    this.updatePreviewImage();
-    this.rafId = requestAnimationFrame(this.tick);
-  };
-
-  /** Avanza un frame manualmente (deteniendo la reproducción en curso). */
-  private stepFrame(): void {
-    const spec = this.animSpecs[this.activeAnim];
-    if (!spec || spec.frameIndices.length === 0) return;
-    this.stopPreview();
-    const cur = this.previewFrameIndex();
-    const next = spec.loop
-      ? (cur + 1) % spec.frameIndices.length
-      : Math.min(spec.frameIndices.length - 1, cur + 1);
-    this.previewElapsed = next / clampFps(spec.fps);
-    this.updatePreviewImage();
   }
 
   /** Construye la salida y la envía (7b: valida; 7c: conecta el guardado). */
