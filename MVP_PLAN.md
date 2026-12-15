@@ -1,113 +1,126 @@
-# MVP_PLAN.md — Demo jugable (Vertical Slice) con alcance moderado
+# MVP_PLAN.md — Demo del entorno vivo (Vertical Slice técnica)
 
-> **Objetivo:** cerrar la pregunta "¿es divertido?" con la **demo más pequeña posible**, aprovechando que motor, editor, assets pipeline y backend ya existen.
-> **Decisión (2026-12-14, usuario):** el MVP pasa a ser el **camino crítico del ROADMAP** (es la versión recortada del HITO). Todo lo que no entre aquí queda aplazado a post-demo (F6 completo, F7–F11).
-> **Protocolo:** M1–M5 en orden; cada fase se marca `realizada` aquí y en `ROADMAP.md §11`, el usuario valida (playtest) y solo entonces `validada`.
+> **Objetivo:** demostrar las capacidades 3D del motor con un **entorno vivo jugable en recorrido libre**: terreno con montañas, agua animada, vegetación procedural, ruinas, ciclo día/noche, niebla y audio ambiente.
+> **Decisión (2026-12-15, usuario):** el MVP se **reorienta a demo técnica** — los enemigos/combate/objetivo quedan **aplazados a post-demo** (ver §7). El foco es "dejar en claro las capacidades 3D de lo que estoy haciendo".
+> **Protocolo:** T1–T4 en orden; cada fase se marca `realizada` aquí y en `ROADMAP.md §11`, el usuario valida (playtest + recorrido) y solo entonces `validada`.
 
 ---
 
 ## 1. Definición del MVP (una frase)
 
-> **Un nivel autoral de ~100 m con 4–6 enemigos de 2 tipos del catálogo actual, combate melee (atacar, recibir daño, knockback), vida del jugador con muerte/reintento, y un objetivo de "llegar a la salida" — jugable desde el playtest (F5) con pantallas de Victoria/Derrota.**
+> **Un mapa autoral de ~150–200 m con cordillera, un río/lago con agua animada, bosque procedural con cientos de árboles instanciados, ruinas componibles con el editor, hora dorada/amanecer con niebla y capas de audio ambiente — recorrido libre desde el playtest (F5).**
 
 ## 2. Decisiones tomadas (recomendaciones adoptadas)
 
 | Pregunta | Decisión |
 |---|---|
-| ¿Foco del ROADMAP? | **Sí** — el MVP sustituye al "HITO" como camino crítico; F6 completo/F7–F11 → post-demo. |
-| ¿Objetivo de la demo? | **"Llegar a la salida"** (`objective.type:'reach'`): da forma de partida (inicio → recorrido con enemigos → salida). El contrato admite también `kill` (trivial), pero la demo usa `reach`. |
-| ¿Stats editables? | **Defaults por tipo, cero editor nuevo** (media sesión ahorrada). El inspector de stats llega después (candidato: E3 del Sprite Tool, post-demo). |
-| ¿Dónde vive el gameplay? | **En el motor, JS vanilla** (`core/combat.js`, `core/ai.js`), dirigido por datos del `project.json`. La capa TS de juego (F6 completo) sigue siendo el destino post-demo — esto no la mata, la reordena. |
+| ¿Qué plan? | **Reescrito este `MVP_PLAN.md`** (un solo plan crítico); el MVP de combate de la versión anterior queda aplazado (§7). |
+| ¿Agua? | **Plano global a nivel**: `world.water { level }` — un plano horizontal translúcido animado (UV scroll) visible donde el terreno queda por debajo del nivel. Barato, visual, y el lecho del río ya está excavado en el mapa por defecto. |
+| ¿Vegetación? | **Dispersión procedural por seed en `project.json`** — determinista, reproducible, **cero editor nuevo**; render con **InstancedMesh** de billboards (por fin justifica las técnicas de F10). |
+| ¿Enemigos/HUD/objetivo? | **Totalmente fuera** (sin combate, sin HUD, sin Victoria/Derrota). |
 
-## 3. Alcance
+## 3. Lo que ya existe y se aprovecha (no se reconstruye)
 
-**Entra:** combate melee del jugador (atacar, recibir daño, knockback, hit feedback) · IA básica de 2 tipos (vigilaria→perseguir→atacar→muerto, por timers, sin pathfinding) · vida del jugador con pantalla de muerte y reintento · objetivo `reach` con pantalla de Victoria · HUD mínimo (barra de vida + contador de enemigos, patrón `CompassOverlay`) · 1 nivel autoral · kit de game feel barato (flash al golpe, hit-stop corto, sonido de golpe con el audio engine existente).
+| Capacidad | Estado |
+|---|---|
+| Terreno procedural (montañas, texturas por pendiente, esculpido) | ✅ F2.6 |
+| Cielo realista: sol/luna, estrellas, **aurora**, sombras PCF, reloj en playtest | ✅ F4.7 |
+| Niebla atmosférica por hora | ✅ `render.fog` |
+| Audio 3D (río espacial, viento) + música adaptativa | ✅ F4.5 |
+| Cámara libre de recorrido (playtest F5) | ✅ |
+| El lecho del río ya excavado en el mapa por defecto | ✅ F4+ |
 
-**Queda aplazado explícitamente (post-demo):** inventario, diálogos, misiones, economía, progresión, hechizos (F6 completo) · Asset Manager completo · Sprite Tool E4/E6/E7 (E3-inspector de stats, candidato post-demo) · F7 completo (loading: un texto basta) · F8/F8b HTML/.exe y Publisher · F9/F9+ multi-escena · F10 optimización completa (se toca solo si el playtest lo pide) · F11 i18n · panel debug, puertas/ventanas, edificios, paisaje aleatorio, biomas · todo pulido de UI nuevo (congelado).
+**Lo que falta: agua, vegetación, bloques de ruina y la composición final del mapa.** Nada más.
 
-## 4. Cambios de contrato (aditivo, compatible con v3)
+## 4. Alcance
+
+**Entra:** agua translúcida animada por nivel · vegetación procedural instanciada (árboles/arbustos, seed determinista) · 2–3 bloques de ruina nuevos en el ensamblador de mazmorras (torre, muralla, arco) · autoría del mapa grande en el editor (montañas + río con agua + bosque + ruinas) · dirección de presentación (hora dorada/amanecer, niebla, capas de audio) · revisión de rendimiento (FPS/draw calls — el instancing es obligatorio, no opcional).
+
+**Queda aplazado explícitamente (post-demo):** combate, IA, enemigos, HUD, objetivos y pantallas de fin (el MVP de combate de la v1, §7) · inventario/diálogos/misiones (F6 completo) · Asset Manager completo · Sprite Tool E3–E7 · F7–F11 · Publisher/galería · todo pulido de UI nuevo (congelado) · editor de vegetación (la config vive en `project.json`; si hace falta retocar densidad se edita el JSON/contrato, no se crea UI).
+
+## 5. Cambios de contrato (aditivo, compatible)
 
 ```jsonc
-// sprites[] — campo OPCIONAL stats; sin stats (o sin kind) = entidad
-// decorativa: NO participa en combate (no rompe demos/proyectos viejos).
-"sprites": [{
-  "id": "e1", "entityType": "goblin", "anim": "goblin_walk",
-  "pos": { "x": 40, "y": 30, "z": 0 },
-  "stats": { "kind": "enemigo", "hp": 30, "damage": 10, "speed": 2.5 }
+// world — OPCIONALES; ausentes = comportamiento actual (sin agua, sin vegetación)
+"water": {
+  "level": 0.5,            // altura Y del plano de agua (motor: z como altura)
+  "opacity": 0.7,          // 0–1
+  "tint": "#3b6ea5",       // color del agua
+  "scrollSpeed": 0.02      // velocidad de scroll UV
 },
-{
-  "id": "salida", "entityType": "salida", "kind": "salida"  // meta del objetivo
-}]
+"vegetation": {
+  "seed": 1234,            // determinista: misma seed = mismo bosque
+  "density": 0.02,         // árboles por m²
+  "tipos": ["tree_oak", "tree_pine", "bush"],
+  "scaleMin": 0.7,
+  "scaleMax": 1.4
+}
 ```
 
-```jsonc
-// world — OPCIONALES; ausentes = demo sin combate (comportamiento actual)
-"player": { "maxHealth": 100 },
-"objective": { "type": "reach", "targetId": "salida" }   // o { "type": "kill", "count": 5 }
-```
+- Los `tipos` referencian **claves de textura del proyecto** (`world.textures`) o rutas servidas (`/api/assets/<id>/file`, rutas locales `/assets/...`); un tipo sin textura disponible se ignora (aviso de validador como warning, no error).
+- El validador (`contract/`) comprueba tipos/rangos y que las claves existan; el Studio y el server heredan el validador (nadie duplica).
+- El **scatter** es puro y determinista: `scatterTerrain(seed, density, tipos, heightAt(x,y))` → posiciones/escalas/tipos; **no coloca vegetación dentro del agua** (por encima de `water.level` con margen) ni sobre pendientes extremas (umbral).
 
-- Validador (`contract/`): tipos y rangos (hp>0, damage>=0, speed>0, kind enum). **Un único validador** — el Studio y el server lo heredan.
-- Defaults: si `stats` existe sin algún campo → default del catálogo del editor por `entityType`; si `entityType` desconocido → defaults internos del módulo.
+## 6. Arquitectura (invariantes intactas)
 
-## 5. Arquitectura del gameplay (invariantes intactas)
+- `engine/core/scatter.js` (puro, sin Three): dispersión determinista con el Simplex noise ya existente. Testeable con `node --test`.
+- `engine/three/Vegetation.js`: **InstancedMesh** de billboards por tipo (una instancia por árbol, un draw call por tipo), escala/rotación por instancia, `dispose()` en reload.
+- `engine/three/SurfaceWater.js`: plano translúcido a `water.level` con UV scroll, sin sombras, `transparent`, tapado por terreno más alto (z-buffer).
+- `dungeons/blocks.ts` + `definitions.ts`: 2–3 bloques de ruina (torre, muralla, arco) reutilizando el ensamblador existente.
+- `Engine3D.js` SOLO orquesta: monta/desmonta agua y vegetación en `setWorld` (la firma de render ya decide reload barato/caro — agua/vegetación entran en la firma).
+- El mapa de demo se autoría con las herramientas existentes (Terreno 7 + Mover + Mazmorras) y se guarda en la nube como siempre.
 
-- `engine/core/combat.js` (puro, sin Three): resolución de ataque del jugador (distancia + ángulo de mira), daño, knockback vector, muerte de entidad. Testeable con `node --test`.
-- `engine/core/ai.js` (puro): FSM por entidad `{ estado: 'vigilaria'|'perseguir'|'atacar'|'muerto' }` con timers y dirección hacia el jugador; usa la colisión sectorial existente (`moveWithSectorCollision`) — sin pathfinding, nivel abierto por diseño.
-- `engine/three/` solo presentación: flash de daño (tint del sprite), quitar el billboard al morir (SpriteSystem ya lo soporta), HUD de vida + contador (nuevo overlay, patrón `CompassOverlay`), pantallas Victoria/Derrota (overlay HTML).
-- `Engine3D.js` SOLO orquesta: en modo **playtest** (game) instancia el sistema de combate/IA y llama `update(dt)`; en modo editor **no existe combate** (las entidades son cajas, como hoy).
-- Sonido de golpe/daño vía el audio engine existente (`core/audio.js`, SFX one-shot con variación ya implementados).
+## 7. Aplazado: el MVP de combate (v1 de este plan)
 
-## 6. Fases
+El plan anterior (M1–M5: contrato de `stats`, `core/combat.js`, `core/ai.js`, objetivo "llegar a la salida", HUD) queda **aplazado a post-demo, no cancelado**: está íntegro en el historial de git (commit `f10d684`, 2026-12-14) y sus ideas siguen válidas — será el siguiente plan tras validar esta demo, si se quiere retomar la validación de gameplay. Nada de su diseño se descarta; solo cambia el orden.
 
-### M1 · Contrato y stats `⏳ Pendiente`
-- [ ] `contract/project-schema.js`: `stats`, `player`, `objective` opcionales + validación (tipos/rangos).
-- [ ] Defaults por `entityType` (catálogo del editor) centralizados en un módulo puro.
-- [ ] `project-schema.d.ts` + docs (`ARCHITECTURA.md` §3, `ENGINE_COMPONENTS.md` §4).
-- [ ] Tests: contrato acepta/rechaza + defaults.
-- Criterio: proyectos viejos siguen validando igual (aditivo).
+## 8. Fases
 
-### M2 · Combate `⏳ Pendiente`
-- [ ] `core/combat.js`: ataque (alcance+ángulo), daño, knockback, muerte de entidad, evento de golpe.
-- [ ] Conexión en `Engine3D` SOLO en game mode (input de ataque: clic/E).
-- [ ] Flash de daño + hit-stop corto + sonido (game feel mínimo).
-- [ ] Tests: `test/engine/combat.test.js` (alcance, daño letal, knockback, entidad decorativa inmune).
-- Criterio: en playtest puedo golpear a una entidad y muere con feedback.
+### T1 · Agua `⏳ Pendiente`
+- [ ] `contract/`: `world.water` opcional + validación (tipos/rangos, opacidad 0–1).
+- [ ] `engine/three/SurfaceWater.js`: plano translúcido a nivel, UV scroll, tint; `dispose()` en reload.
+- [ ] Conexión en `Engine3D.setWorld` + firma de render.
+- [ ] `project-schema.d.ts` + docs (`ARCHITECTURA.md`, `ENGINE_COMPONENTS.md`).
+- [ ] Tests: contrato (acepta/rechaza) + smoke visual con el río del mapa por defecto.
+- Criterio: el río del mapa por defecto lleva agua y se ve viva al girar la hora.
 
-### M3 · IA básica `⏳ Pendiente`
-- [ ] `core/ai.js`: FSM vigilaria→perseguir→atacar→muerto por timers; daño al jugador al atacar.
-- [ ] 2 perfiles de enemigo del catálogo (lento/tanque y rápido/débil) vía defaults.
-- [ ] Muerte del jugador → pantalla "Has muerto" + Reintentar (recarga el mundo).
-- [ ] Tests: `test/engine/ai.test.js` (transiciones, timers, no persigue sin stats).
-- Criterio: en playtest los enemigos me persiguen, atacan y puedo morir.
+### T2 · Vegetación `⏳ Pendiente`
+- [ ] `engine/core/scatter.js`: dispersión determinista por seed/densidad, excluye agua y pendientes extremas.
+- [ ] `engine/three/Vegetation.js`: InstancedMesh por tipo de billboard, escalas aleatorias.
+- [ ] Contrato `world.vegetation` + validación con warnings por textura ausente.
+- [ ] Tests: `test/engine/scatter.test.js` (determinismo, exclusión de agua, densidad).
+- Criterio: un bosque de cientos de árboles a FPS completos con 1 draw call por tipo.
+- **Riesgo vigilado:** rendimiento — si los billboards instanciados no bastan, se recorta densidad antes de optimizar más.
 
-### M4 · Objetivo, HUD y pantallas finales `⏳ Pendiente`
-- [ ] `objective reach`: detección de llegada al sprite objetivo → pantalla "Victoria" + Reiniciar.
-- [ ] HUD: barra de vida + contador (overlay, patrón brújula).
-- [ ] Docs de motor actualizados (`ENGINE_COMPONENTS.md`).
-- Criterio: una partida completa (ganar y perder) desde el playtest.
+### T3 · Ruinas y nivel de demo `⏳ Pendiente`
+- [ ] 2–3 bloques de ruina en `dungeons/` (torre, muralla, arco) con test del ensamblador.
+- [ ] Autoría del mapa: cordillera con la herramienta Terreno, río/lago con agua, bosque con vegetación, ruinas colocadas, ruta de recorrido pensada (inicio → valle → río → ruinas).
+- [ ] Guardado del nivel en la nube (proyecto propio de la demo).
+- Criterio: el mapa se recorre de principio a fin y "cuenta algo".
 
-### M5 · Nivel de demo, balance y game feel `⏳ Pendiente`
-- [ ] Nivel autoral ~100 m: inicio → pasillo/galería con 4–6 enemigos de 2 tipos → salida marcada.
-- [ ] Balance de hp/daño/velocidad y ritmo de encuentro (pausa entre grupos).
-- [ ] Iteración de game feel con el usuario (velocidad de golpe, knockback, feedback).
-- [ ] Smoke completo: ganar, perder, reintentar, guardar el nivel en la nube.
-- Criterio: **el usuario juega la demo completa y valida** — esto marca el HITO.
+### T4 · Presentación y revisión `⏳ Pendiente`
+- [ ] Dirección de luz: hora dorada/amanecer guardada en el proyecto, niebla en valle.
+- [ ] Capas de audio: viento base, río espacial, aves de ambiente, música de intensidad baja.
+- [ ] Recorrido completo jugable; revisión de FPS/draw calls (los instancing ya aplicados) y ajustes.
+- [ ] Smoke final del usuario → **valida la demo** (cierra el HITO-técnico).
+- Criterio: la demo convence a su público de las capacidades 3D del motor.
 
-## 7. Riesgos
+## 9. Riesgos
 
-1. **IA sin pathfinding se atasca en muros** → nivel abierto (arena/galería), pocos obstáculos entre enemigo y jugador; la colisión sectorial existente ya resuelve deslizarse por paredes.
-2. **Combate sordo** → es el riesgo real; M5 es una fase entera de iteración, no un extra. Kit barato primero (flash/hit-stop/sonido), refinado en playtest.
-3. **Re-engordar el alcance a mitad** (los stats invitan a inventario…) → prohibición explícita: nada fuera de §3 sin una nueva decisión del usuario.
-4. **Arte de Daggerfall**: aceptable para validar la demo en local; publicar sigue bloqueado hasta resolver arte propio/licenciado.
-5. **BD sin backup** → un `pg_dump` diario (script de 5 líneas) antes de empezar M2; no es parte del gameplay pero evita repetir la pérdida de `iliac_engine`.
+1. **Rendimiento de la vegetación** → instancing obligatorio y scatter excluye zonas caras; densidad configurable en el contrato (bajar es gratis).
+2. **El agua simple puede verse plana** → UV scroll + tint + reflejo de niebla falsa; si no convence en el smoke, se itera el shader ANTES de pasar a T2 (no se acumula deuda visual).
+3. **Ruinas de billboards/sectores pueden verse "carpetas"** → las ruinas van de sectores (volumen real: torres/muros con portal y sombras), no de sprites planos.
+4. **Esta demo no valida "diversión"** → consciente y aceptado; el combate queda aplazado (§7), no cancelado.
+5. **Arte/vegetación con assets de Daggerfall** → aceptable en local; publicar sigue bloqueado hasta arte propio/licenciado.
+6. **BD sin backup** → `pg_dump` diario (5 líneas) antes de T1; barato y evita repetir la pérdida de `iliac_engine`.
 
-## 8. Fuera de alcance (duro)
+## 10. Fuera de alcance (duro)
 
-Todo lo de §3 "aplacado". En particular: **ni un campo de inventario, ni un diálogo, ni un sistema de misiones** hasta que la demo esté validada.
+Combate, IA, enemigos, HUD, objetivos y pantallas de fin (§7 aplazado) · editor de vegetación/agua (config por contrato) · Asset Manager · E3–E7 · F6 completo, F7–F11 · Publisher · cualquier pulido de UI nuevo.
 
-## 9. Verificación por fase
+## 11. Verificación por fase
 
 ```bash
 npm run test:engine && npm run studio:test && npm run studio:typecheck && npm run studio:build
 ```
-+ smoke del playtest por fase (el usuario). Server sin cambios (solo hereda el validador del contrato — sus 77 tests siguen).
++ smoke visual del playtest por fase (el usuario). Server sin cambios (solo hereda el validador del contrato).
