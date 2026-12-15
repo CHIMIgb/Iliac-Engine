@@ -138,7 +138,7 @@ export class AuthView {
       this.field('Usuario', 'user', this.textInput('login-login', 'username')),
       this.field('Contraseña', 'lock', this.passwordInput('login-password', 'current-password')),
     );
-    this.submitLogin = this.submit('Entrar');
+    this.submitLogin = this.submit('Acceder');
     this.formLogin.appendChild(this.submitLogin);
     this.formLogin.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -288,8 +288,8 @@ export class AuthView {
     other.disabled = busy;
     active.classList.toggle('is-loading', busy);
     active.textContent = busy
-      ? (which === 'login' ? 'Entrando…' : 'Creando cuenta…')
-      : (which === 'login' ? 'Entrar' : 'Crear cuenta');
+      ? (which === 'login' ? 'Accediendo…' : 'Creando cuenta…')
+      : (which === 'login' ? 'Acceder' : 'Crear cuenta');
     if (busy) active.prepend(Icon('loader-2', 14));
   }
 

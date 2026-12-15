@@ -215,8 +215,8 @@
 .auth-form .btn--primary {
   align-self: stretch;
   width: 100%;
-  height: 38px;
-  font-size: var(--font-size-md);
+  height: 42px;
+  font-size: 14px;
   justify-content: center;
   margin-top: var(--space-2);
 }
