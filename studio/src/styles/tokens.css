@@ -40,7 +40,7 @@
   /* Texto */
   --text-primary: #cdd6f4;
   --text-secondary: #a6adc8;
-  --text-muted: #6c7086;
+  --text-muted: #8b93ab;  /* AA 4.94:1 sobre elevated (texto pequeño) — auditoría F6 */
   --text-inverse: #11111b;
 
   /* Acentos (solo estados y acción primaria; nunca decoración) */
@@ -105,6 +105,14 @@
    footer) usan display:flex en su clase, lo que pisa el hidden del HTML. */
 [hidden] {
   display: none !important;
+}
+
+/* Foco visible consistente en TODO lo interactivo (F6): anillo de acento.
+   Los componentes con foco propio (.input, .btn) usan el mismo token —
+   sin doble anillo. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 html, body, #app {

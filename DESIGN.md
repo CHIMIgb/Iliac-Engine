@@ -42,7 +42,7 @@
 |-------|-----|-----|
 | `text-primary` | `#cdd6f4` | Texto principal |
 | `text-secondary` | `#a6adc8` | Texto secundario, labels, hints |
-| `text-muted` | `#6c7086` | Texto deshabilitado, placeholders |
+| `text-muted` | `#8b93ab` | Texto deshabilitado, placeholders (AA 4.94:1 sobre elevated — auditoría F6) |
 | `text-inverse` | `#11111b` | Texto sobre fondo de acento |
 
 ### Acentos (solo estados y acción primaria; nunca decoración)

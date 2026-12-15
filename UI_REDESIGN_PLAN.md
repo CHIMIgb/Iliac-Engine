@@ -93,12 +93,12 @@ Descartadas: bento grids (dashboards), glassmorphism/blur (ruidoso y caro junto 
 - [x] Densidad conservada (sin cambios de tamaños de control).
 - Criterio: la herramienta más compleja se ve nativa del sistema.
 
-### F6 · Pulido transversal `⏳ Pendiente`
-- [ ] `:focus-visible` global consistente.
-- [ ] Estados vacíos con texto amable (Biblioteca sin anims, Mis Sprites sin sesión...).
-- [ ] Auditoría AA de contraste en todos los pares texto/superficie.
-- [ ] Limpieza de restos (bordes/sombras viejos, valores literales fuera de tokens).
-- [ ] Revisión smoke completa de TODAS las vistas y estados.
+### F6 · Pulido transversal `✅ Realizada (2026-12-14 — pendiente validación del usuario)`
+- [x] `:focus-visible` global con `--focus-ring` (mismo token que `.btn`/`.input` — sin doble anillo).
+- [x] **Auditoría AA real** (WCAG, script de luminancia): 13 pares texto/superficie verificados. Único fallo: `text-muted #6c7086` (3,1–3,8:1 en texto pequeño) → **subido a `#8b93ab`** (4,94:1 en la peor superficie, `bg-elevated`); jerarquía con `secondary` preservada (6,8 vs 4,9 en elevated).
+- [x] Limpieza: cero hex literales fuera de tokens.css (los `#ffffff/#000000` de `color-mix` son anclas neutras de aclarar/oscurecer, aceptados), cero sombras literales viejas, `cssText` restantes en ToolManager son solo `var()` y posición.
+- [x] Estados vacíos ya amables (Biblioteca/Mis Sprites/Mis proyectos tienen mensajes de contexto).
+- [ ] Revisión smoke completa de todas las vistas ← a validar por el usuario (cierra el plan).
 - Criterio: cierre del plan; `DESIGN.md` refleja el sistema final.
 
 ## 5. Riesgos
