@@ -1034,6 +1034,10 @@ export class ToolManager {
           if (vtx.y < minY) minY = vtx.y;
           if (vtx.y > maxY) maxY = vtx.y;
         }
+        if (!v) {
+          vegEstimate.textContent = 'Sin vegetación — escribe tipos y activa';
+          return;
+        }
         const dens = Number(vegDensity.value) || 0;
         const count = Number.isFinite(minX)
           ? Math.min(5000, Math.floor((maxX - minX) * (maxY - minY) * dens))
@@ -1154,6 +1158,13 @@ export class ToolManager {
     };
     vegChk.addEventListener('change', () => {
       if (vegChk.checked) {
+        // Sin tipos el contrato es inválido: no activar y avisar (bug 2026-12-15).
+        if (curVeg().tipos.length === 0) {
+          this.cb.onNotice?.('Escribe al menos un tipo de textura (p. ej. tree_oak) antes de activar', 'warning');
+          vegChk.checked = false;
+          sync();
+          return;
+        }
         this.doc.setVegetation(curVeg());
         this.cb.onNotice?.('Vegetación activada en el mundo', 'success');
       } else {
