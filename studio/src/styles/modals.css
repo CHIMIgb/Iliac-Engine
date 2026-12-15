@@ -1,4 +1,6 @@
-/* --- Modal (DungeonBrowser) --- */
+/* --- Modal (DungeonBrowser, Mis proyectos, confirmaciones) --- */
+/* Flotantes: bg-elevated (nivel 3 de la escalera) + hairline + sombra única.
+   Entrada: fade del overlay + slide/scale sutil de la card (calm). */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -6,20 +8,33 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(4px);
+  animation: overlay-in var(--dur-fast) var(--ease-out);
 }
 
 .modal {
   display: flex;
   flex-direction: column;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
   min-width: 480px;
   max-width: 90vw;
   max-height: 85vh;
+  animation: modal-in var(--dur-base) var(--ease-out);
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
 }
 
 .modal__header {
@@ -27,11 +42,11 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border-divider);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 .modal__title {
-  font-size: 13px;
+  font-size: var(--font-size-md);
   font-weight: 600;
 }
 
@@ -40,7 +55,7 @@
   justify-content: flex-end;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border-divider);
+  border-top: 1px solid var(--border-hairline);
 }
 
 /* --- Vista de autenticación (#/login, C5a) --- */
@@ -245,19 +260,19 @@
   z-index: 1200;
   width: 240px;
   padding: var(--space-1);
-  background: var(--bg-panel);
+  background: var(--bg-elevated);
   color: var(--text-primary);
   font-family: var(--font-ui);
   font-size: var(--font-size-base);
   line-height: 1.5;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-float);
   appearance: none;
   -webkit-appearance: none;
   outline: none;
   cursor: pointer;
-  animation: entity-picker-in 150ms ease-out;
+  animation: entity-picker-in var(--dur-base) var(--ease-out);
 }
 
 .entity-picker:hover,
@@ -265,20 +280,20 @@
   border-color: var(--border-focus);
 }
 
-/* Labels de categorÃ­a (NPCs / Enemigos) como headers */
+/* Labels de categoría (NPCs / Enemigos) como headers */
 .entity-picker optgroup {
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 600;
   letter-spacing: 0.4px;
   text-transform: uppercase;
-  background: var(--bg-panel);
+  background: var(--bg-elevated);
 }
 
 /* Opciones individuales */
 .entity-picker option {
   padding: var(--space-2) var(--space-3);
-  background: var(--bg-panel);
+  background: var(--bg-elevated);
   color: var(--text-primary);
   font-size: var(--font-size-base);
   font-weight: 400;
@@ -355,8 +370,8 @@
 }
 
 .dungeon-item.active {
-  background: var(--bg-active);
-  border-color: var(--border-focus);
+  background: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
 }
 
 .dungeon-item__name {
@@ -412,13 +427,15 @@
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
   background: var(--bg-surface);
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 .project-item:hover {
   background: var(--bg-hover);
+  border-color: var(--border-hairline-strong);
 }
 
 .project-item__info {

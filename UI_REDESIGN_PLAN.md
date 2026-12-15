@@ -75,10 +75,13 @@ Descartadas: bento grids (dashboards), glassmorphism/blur (ruidoso y caro junto 
 - [x] Inputs con focus ring suave; kbd con hairline; hover de scrollbar más visible.
 - Criterio: coherencia total en controles.
 
-### F4 · Modales y overlays `⏳ Pendiente`
-- [ ] Entrada animada (fade + slide 4 px) para modales y popovers.
-- [ ] DungeonBrowser, Mis proyectos, ConfirmDialog, selector de entidades: card `bg-elevated` + sombra flotante + hairline.
-- [ ] Login (ya rediseñado) alineado a la nueva escalera de superficies.
+### F4 · Modales y overlays `✅ Realizada (2026-12-14 — pendiente validación del usuario)`
+- [x] `.modal` a `bg-elevated` (nivel 3 de la escalera) + hairline + `shadow-float` + radio 10 px; header/footer hairline.
+- [x] Entrada animada: fade del overlay + slide/scale 6px de la card (tokens de motion); overlay más suave (0.55).
+- [x] Selector de entidades a `bg-elevated` + sombra flotante.
+- [x] DungeonBrowser: selección activa con tinte del acento (coherente con toolbar activo).
+- [x] Mis proyectos: cards hairline + radio 6 px + transición; toast container a z-index 1300 (encima de modales — bug latente corregido).
+- [x] Login alineado de paso (su card reutiliza `.modal`).
 - Criterio: overlays consistentes; login no destaque por ser distinto.
 
 ### F5 · Sprite Tool y popovers de herramienta `⏳ Pendiente`
