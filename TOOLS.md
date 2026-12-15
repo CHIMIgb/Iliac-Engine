@@ -119,7 +119,7 @@ Escribe `world.water = { level, opacity?, tint?, scrollSpeed? }` en el documento
 - **«Agua en el mundo»** (checkbox): activa el agua con defaults (`level 0.5`, opacidad 0.65, tint `#3b6ea5`, scroll 0.02) o la retira (`setWater(null)`).
 - **Nivel** (número, unidades del motor): altura del plano translúcido. El río del mapa por defecto vive a ~0–0,5 m; el agua aparece donde el terreno queda por debajo del nivel.
 - **Opacidad** (slider 0,05–1) y **Color** (picker nativo): tinte del agua; usa `MeshLambertMaterial`, así que reacciona a las luces del cielo realista (se oscurece de noche).
-- **Velocidad de la corriente** (número ≥ 0): scroll UV del material procedural.
+- **Velocidad de la corriente** (número ≥ 0): desplaza el **normal map** del agua — la iluminación/especular fluye sobre la superficie (técnica estándar de motores; no mueve manchas de color).
 - **Vadeo**: con los pies bajo el nivel, el jugador va a 55 % de velocidad y la caída se amortigua al 35 % (`engine/core/water.js` — sin natación; el río de la demo es poco profundo).
 - **`hour`** — hora del día (float); el slider del popover la mueve con etiqueta HH:MM.
 - **`dayLengthSec`** — duración de un día solar completo en segundos; si está presente el reloj **avanza solo durante el playtest** (el editor queda fijo). Ausente/0 = hora manual.

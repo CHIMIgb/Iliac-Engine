@@ -238,7 +238,7 @@ Encapsula la escena Three.js:
 
 ### 3.27 `three/SurfaceWater.js` — Plano de agua (MVP T1)
 
-- `world.water = { level, opacity?, tint?, scrollSpeed? }` → plano translúcido a ese nivel (`MeshLambertMaterial` + textura canvas procedural con UV scroll, sin assets). Lambert = reacciona a las luces de F4.7 (se oscurece de noche, se tiñe al amanecer). El terreno más alto lo tapa por z-buffer (`transparent` + `depthWrite:false`); la niebla lo desvanece a lo lejos. API simétrica: `addTo/update(dt)/dispose`; montado por `Engine3D._setupWater()` con firma JSON (reload en vivo).
+- `world.water = { level, opacity?, tint?, scrollSpeed? }` → plano translúcido a ese nivel con la técnica estándar de motores para agua estilizada: **normal map procedural con scroll** (heightfield de value-noise envolvente → normales, sin assets) sobre **MeshPhongMaterial** especular — la corriente desplaza el normal map y la iluminación del sol reacciona (destellos que fluyen; sin mapas de color que parpadean). El terreno más alto lo tapa por z-buffer (`transparent` + `depthWrite:false`); la niebla lo desvanece a lo lejos. API simétrica: `addTo/update(dt)/dispose`; montado por `Engine3D._setupWater()` con firma JSON (reload en vivo).
 - Motor: z es altura → Three: `mesh.position.y = level`.
 
 ### 3.28 `core/water.js` — Vadeo (lógica pura)
