@@ -96,6 +96,7 @@ El plan anterior (M1–M5: contrato de `stats`, `core/combat.js`, `core/ai.js`, 
 - [x] Studio: `EditableWorld.vegetation` + `EditorState.setVegetation` + Serializer passthrough + `engine.d.ts`.
 - [x] Tests: `test/engine/scatter.test.js` (determinismo, conteo por densidad, exclusión agua/pendiente, contrato) — 9 tests.
 - [x] Docs: `ENGINE_COMPONENTS.md` (§3.29/3.30 + ejemplo §4), `ARCHITECTURA.md`, `TOOLS.md` (popover renombrado a "Entorno").
+- [x] **Ampliación 2026-12-15 (decisión del usuario): árboles 3D procedurales** — `VEG_SPECIES` en el contrato (`pino`/`roble`/`arbusto` con alturas), geometría por especie con vertex colors + sombras (`castShadow`/`receiveShadow`), `rotY` aleatorio en el scatter; los billboards con textura quedan como modo alternativo. Tests: especie conocida no avisa, desconocida sí.
 - Criterio: un bosque de cientos de árboles a FPS completos con 1 draw call por tipo. ← a validar en el smoke
 
 ### T3 · Ruinas y nivel de demo `⏳ Pendiente`

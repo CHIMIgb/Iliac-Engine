@@ -88,7 +88,9 @@ export function scatterVegetation(world) {
     if (slopeOf(world, sector, idx.vertexMap, slopeCache) > VEG_SLOPE_LIMIT) continue;
     const tipo = tipos[Math.floor(rng() * tipos.length) % tipos.length];
     const scale = scaleMin + rng() * Math.max(0, scaleMax - scaleMin);
-    items.push({ x, y, floor, tipo, scale });
+    // rotY: variedad de orientación (la usan los árboles 3D; los billboards la ignoran).
+    const rotY = rng() * Math.PI * 2;
+    items.push({ x, y, floor, tipo, scale, rotY });
   }
   return items;
 }

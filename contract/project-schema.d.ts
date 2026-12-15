@@ -153,4 +153,7 @@ export interface ValidateResult {
   warnings: string[];
 }
 
+/** Especies 3D procedurales: nombre → altura base en metros. */
+export const VEG_SPECIES: Record<string, number>;
+
 export function validateProject(project: unknown): ValidateResult;

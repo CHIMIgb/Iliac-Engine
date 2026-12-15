@@ -128,9 +128,9 @@ Escribe `world.vegetation = { seed?, density?, tipos, scaleMin?, scaleMax? }` (o
 
 - **«Vegetación en el mundo»** (checkbox): activa el scatter con defaults (seed 1, densidad 0.01 árboles/m², escala 0.8–1.3) o lo retira.
 - **Densidad** (árboles por m² del bounding box del mapa) y **Semilla**: la seed hace el bosque **determinista** (misma seed = mismos árboles); un contador `≈ N instancias` muestra el volumen estimado en vivo.
-- **Tipos**: claves de `world.textures` **separadas por coma** (p. ej. sube un PNG de árbol con la Sprite Tool y usa su key). Un tipo sin textura se ignora con aviso.
+- **Tipos**: claves de `world.textures` (separadas por coma, con autocompletado) **o especies 3D procedurales**: `pino`, `roble`, `arbusto` — árboles 3D generados por el motor con **sombras reales** (reaccionan al ciclo día/noche). Un tipo que no sea textura ni especie se ignora con aviso.
 - **Escala min/max**: variación de tamaño por instancia.
-- Reglas del scatter (`core/scatter.js`): no planta **en ni junto al agua** (margen 0,3 m) ni en **pendientes fuertes** (>36°); render con **quads cruzados instanciados** — 1 draw call por tipo.
+- Reglas del scatter (`core/scatter.js`): no planta **en ni junto al agua** (margen 0,3 m) ni en **pendientes fuertes** (>36°); render con **instancing** — 1 draw call por tipo; los billboards (textura) quedan planos, las especies son 3D.
 - **`hour`** — hora del día (float); el slider del popover la mueve con etiqueta HH:MM.
 - **`dayLengthSec`** — duración de un día solar completo en segundos; si está presente el reloj **avanza solo durante el playtest** (el editor queda fijo). Ausente/0 = hora manual.
 - **`shadows`** — sombras del sol: `DirectionalLight.castShadow` con `shadowMap` PCF 2048, caja ortográfica de 60 m que sigue al jugador. Al apagarlas sube FPS.

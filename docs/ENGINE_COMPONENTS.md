@@ -249,9 +249,13 @@ Encapsula la escena Three.js:
 
 - `scatterVegetation(world)` → `{ x, y, floor, tipo, scale }[]` **determinista** (LCG por `world.vegetation.seed`): densidad = árboles/m² del bounding box de los vértices (tope 5000). Excluye: fuera de sector, **agua + margen de orilla (0,3 m)** y **pendientes fuertes** (`sectorSlopeAngle` de `core/terrain.js` por alturas de vértice, cacheada por sector; límite `VEG_SLOPE_LIMIT` ≈ 36°). Misma seed = mismo bosque.
 
-### 3.30 `three/Vegetation.js` — Billboards instanciados
+### 3.30 `three/Vegetation.js` — Billboards instanciados + árboles 3D procedurales
 
-- Técnica retro: **quads cruzados** (dos planos en X, `DoubleSide`) por árbol, agrupados en **un InstancedMesh por tipo** → 1 draw call por tipo y coste por frame ~0 (geometría estática). Texturas del diccionario de `loadTextures` (pixel art NearestFilter) con `alphaTest: 0.5`. Un tipo sin textura cargada se ignora (el contrato avisa con warning). Montado por `Engine3D._setupVegetation()` con firma JSON.
+- **Resolución por tipo** (en orden):
+  1. **Textura con imagen** (clave de `world.textures`) → billboards: quads cruzados en X, DoubleSide, alphaTest 0.5 (arte del usuario, retro).
+  2. **Especie 3D procedural** (`VEG_SPECIES` del contrato: `pino`/`roble`/`arbusto`, con altura base) → geometría fusionada con **vertex colors** (pino: tronco+3 conos; roble: tronco+copa de icosaedros; arbusto: esfera achatada), **InstancedMesh por especie (1 draw call) con `castShadow`/`receiveShadow`** — árboles 3D reales que proyectan sombra con el ciclo día/noche de F4.7.
+  3. Lo demás se ignora (el contrato avisa con warning: "ni textura ni especie conocida").
+- Cada tipo = 1 InstancedMesh; geometría estática (coste por frame ~0). `rotY` del scatter (aleatorio) da variedad de orientación a los 3D; los billboards lo ignoran. Montado por `Engine3D._setupVegetation()` con firma JSON.
 
 ---
 

@@ -241,9 +241,12 @@ export function validateProject(project) {
       if (!Array.isArray(vg.tipos) || vg.tipos.length === 0 || vg.tipos.some((t) => typeof t !== 'string')) {
         errors.push('"world.vegetation.tipos" debe ser un array con al menos una clave de textura');
       } else {
-        // Tipo sin textura = warning (el render lo ignora); no bloquea el proyecto.
+        // Cada tipo debe ser textura del proyecto O especie 3D procedural;
+        // lo demás = warning (el render lo ignora), nunca error.
         for (const t of vg.tipos) {
-          if (!texKeys.has(t)) warnings.push(`"world.vegetation.tipos": la textura "${t}" no existe en world.textures (el tipo se ignora)`);
+          if (!texKeys.has(t) && VEG_SPECIES[t] == null) {
+            warnings.push(`"world.vegetation.tipos": "${t}" no es textura del proyecto ni especie conocida (se ignora)`);
+          }
         }
       }
       if (vg.seed != null && !Number.isInteger(vg.seed)) {
@@ -266,6 +269,13 @@ export function validateProject(project) {
 
   return { valid: errors.length === 0, errors, warnings };
 }
+
+/**
+ * Especies de vegetación 3D procedural (MVP T2, ampliación 2026-12-15):
+ * nombre → altura base en metros (el render genera la geometría; aquí vive
+ * el vocabulario ÚNICO que comparten validador, motor y editor).
+ */
+export const VEG_SPECIES = { pino: 3.0, roble: 2.4, arbusto: 1.0 };
 
 function finish(errors, msg) {
   if (!errors.includes(msg)) errors.push(msg);

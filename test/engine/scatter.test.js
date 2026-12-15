@@ -52,6 +52,15 @@ test('contrato: tipos vacío / no array / seed no entera / density negativa → 
   }
 });
 
+test('contrato: especie 3D conocida (pino) no avisa; desconocida sí', () => {
+  const ok = validateProject(flatWorld({ tipos: ['pino', 'roble', 'arbusto'] }));
+  assert.equal(ok.valid, true, ok.errors.join(' | '));
+  assert.equal(ok.warnings.length, 0, ok.warnings.join(' | '));
+  const warn = validateProject(flatWorld({ tipos: ['pino', 'secuoya'] }));
+  assert.equal(warn.valid, true);
+  assert.ok(warn.warnings.some((w) => w.includes('secuoya')));
+});
+
 test('contrato: scaleMax < scaleMin → error', () => {
   const r = validateProject(flatWorld({ tipos: ['t'], scaleMin: 2, scaleMax: 1 }));
   assert.equal(r.valid, false);
@@ -70,6 +79,7 @@ test('scatter: densidad → count ≈ área × densidad (100 m² × 0.05 = 5)', 
     assert.ok(['a', 'b'].includes(it.tipo));
     assert.ok(it.scale >= 0.8 && it.scale <= 1.3);
     assert.ok(it.x >= 0 && it.x <= 10 && it.y >= 0 && it.y <= 10);
+    assert.ok(typeof it.rotY === 'number' && it.rotY >= 0 && it.rotY < Math.PI * 2);
   }
 });
 
