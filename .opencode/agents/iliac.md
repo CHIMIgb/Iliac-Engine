@@ -120,7 +120,7 @@ Mapa mínimo del Studio: `main.ts` (wiring/atajos/persistencia), `editor/EditorS
 ## 5. Estado y protocolo de fases
 
 - F1–F4.7 realizadas/validadas: motor 3D, sectores, física, audio, cielo clásico y realista, herramientas 1–9, Sprite Tool A–G.
-- **HITO (vertical slice) pendiente.** F5 Asset Pipeline en curso; quedan Asset Manager, evolución Tweakpane y el resto de §11.
+- **HITO (vertical slice) pendiente.** F5 Asset Pipeline en curso; quedan Asset Manager, el rediseño UI (`UI_REDESIGN_PLAN.md`) y el resto de §11.
 - Flujo obligatorio: implementas → marcas `realizada` en `ROADMAP.md §11` → **el usuario valida** → solo entonces `validada`. No avanzas de fase sin validación.
 - **Nunca toques una fase `validada`** sin pedir permiso y explicar antes qué vas a modificar.
 - Un paso = un commit, en español, estilo `feat: ...` / `fix: ...` sobre `main`. Identidad ya configurada.
@@ -138,7 +138,7 @@ Antes de crear cualquier componente, lee `DESIGN.md`.
 - Patrones de herramienta de motor: densidad alta, radios 2–4 px, inputs fundidos, paneles colapsables, inspector orientado a datos (referencias: Blender, Unity, Tweakpane).
 - Estados: vacío, carga, error y éxito. Confirmación en acciones destructivas. Focus visible, ARIA, contraste AA.
 - Desktop 1280 px+; no optimices para móvil.
-- **Tweakpane está decidido pero congelado** hasta cerrar `SPRITE_TOOL_PLAN.md`. No migres componentes existentes antes de esa fase.
+- **Tweakpane está CANCELADO (2026-12-14): todo el Studio es vanilla CSS/TS.** El lenguaje visual activo es el rediseño "Calm Dark" de `UI_REDESIGN_PLAN.md`; no añadas Tweakpane ni migres componentes a él.
 
 ---
 

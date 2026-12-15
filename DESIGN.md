@@ -418,7 +418,9 @@ Sistema de iconos basado en **lucide** (SVG inline, 16×16 y 20×20).
 
 ---
 
-## 10. Evolución UI: Tweakpane — look & feel técnico (decidido 2026-09-15)
+## 10. ~~Evolución UI: Tweakpane~~ → **CANCELADO (2026-12-14)**
+
+> **Decisión del usuario: Tweakpane queda cancelado — todo el Studio es vanilla CSS/TS.** Esta fase fue absorbida y sustituida por el **rediseño UI/UX completo** con el lenguaje "Calm Dark" (Linear/Raycast): plan maestro en **`UI_REDESIGN_PLAN.md`** (F1 Tokens → F6 Pulido). El contenido original de esta sección (§10.1–§10.5) queda solo como registro histórico de los principios que inspiraron ese rediseño; las integraciones `--tp-*` no se implementarán.
 
 > **Estado: ⏳ PENDIENTE — se implementa DESPUÉS de cerrar `SPRITE_TOOL_PLAN.md` (F5 completo,
 > fases D/E).** Vinculado en ROADMAP §12. No tocar componentes existentes hasta entonces.
