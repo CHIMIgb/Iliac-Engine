@@ -58,77 +58,128 @@
   border-top: 1px solid var(--border-hairline);
 }
 
-/* --- Vista de autenticación (#/login, C5a) --- */
-/* Página a pantalla completa gestionada por el router hash: cubre al editor
-   (que queda montado detrás) hasta volver a #/editor. La card reutiliza .modal.
-   Glow decorativo: radial con el acento al 8% (solo tokens, sin colores nuevos). */
+/* --- Vista de autenticación (#/login, C5a) — split-screen --- */
+/* Panel de marca (bg-panel + glow del acento) | formulario sobre el canvas.
+   La card flotante desaparece: el formulario vive directo en la página.
+   Router hash: "Volver al editor"/Esc → #/editor (el editor queda detrás). */
 .auth-view {
   position: fixed;
   inset: 0;
   z-index: 1000;
+  display: grid;
+  grid-template-columns: minmax(340px, 45%) 1fr;
+  background: var(--bg-primary);
+}
+
+/* Pantallas estrechas: una columna, marca compacta */
+@media (max-width: 1000px) {
+  .auth-view {
+    grid-template-columns: 1fr;
+  }
+  .auth-side {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .auth-side__features,
+  .auth-side__tagline {
+    display: none;
+  }
+}
+
+.auth-side {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-5);
-  background:
-    radial-gradient(ellipse 60% 40% at 50% 30%,
-      color-mix(in srgb, var(--accent-primary) 8%, transparent), transparent),
-    var(--bg-primary);
-}
-
-/* Branding sobre la card: contexto de producto. */
-.auth-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border-right: 1px solid var(--border-hairline);
   text-align: center;
+  background:
+    radial-gradient(ellipse 70% 55% at 30% 25%,
+      color-mix(in srgb, var(--accent-primary) 12%, transparent), transparent),
+    var(--bg-panel);
 }
 
-.auth-brand__logo {
+.auth-side__logo {
   color: var(--accent-primary);
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-2);
 }
 
-.auth-brand__name {
-  font-family: var(--font-ui);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.auth-brand__sub {
-  font-family: var(--font-ui);
-  font-size: var(--font-size-sm);
-  color: var(--text-muted);
-}
-
-.auth-view__card {
-  min-width: 400px;
-  max-width: 400px;
-}
-
-.auth-view__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border-divider);
-}
-
-.auth-view__title {
+.auth-side__name {
+  /* Display de la página de auth: fuera de la escala 11-13 px del editor */
   margin: 0;
   font-family: var(--font-ui);
-  font-size: var(--font-size-md);
+  font-size: 20px;
   font-weight: 600;
+  letter-spacing: 0.4px;
   color: var(--text-primary);
+}
+
+.auth-side__sub {
+  font-family: var(--font-code);
+  font-size: var(--font-size-sm);
+  color: var(--accent-primary);
+}
+
+.auth-side__tagline {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  max-width: 280px;
+}
+
+.auth-side__features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+}
+
+.auth-side__feature {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.auth-side__feature svg {
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+/* ── Panel de formulario: directo sobre el canvas, sin card ── */
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.auth-main__top {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.auth-main__center {
+  margin: auto;
+  width: min(360px, 100%);
+  display: flex;
+  flex-direction: column;
 }
 
 .auth-tabs {
   display: flex;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4) 0;
 }
 
 .auth-tabs__tab {
@@ -136,12 +187,12 @@
   padding: var(--space-3);
   background: transparent;
   border: none;
-  border-bottom: 2px solid var(--border-divider);
+  border-bottom: 2px solid var(--border-hairline);
   color: var(--text-muted);
   font-family: var(--font-ui);
   font-size: var(--font-size-base);
   cursor: pointer;
-  transition: color 120ms ease, border-color 120ms ease;
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 .auth-tabs__tab:hover {
@@ -157,7 +208,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
+  padding: var(--space-4) 0 0;
 }
 
 /* Acción primaria a ancho completo (jerarquía clara). */
@@ -165,7 +216,7 @@
   align-self: stretch;
   width: 100%;
   justify-content: center;
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 /* Estado de carga del submit: spinner (lucide loader-2) girando. */
@@ -236,7 +287,7 @@
   display: none;
   align-items: flex-start;
   gap: var(--space-2);
-  margin: var(--space-3) var(--space-4) 0;
+  margin: var(--space-3) 0 0;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--accent-danger);
   border-radius: var(--radius-md);
@@ -253,7 +304,6 @@
 .auth-error--visible {
   display: flex;
 }
-
 
 /* --- Popovers de herramienta (Cielo 8, Audio 9, tamaño de Terreno) --- */
 /* El skin vive aquí (antes inline en ToolManager con la paleta vieja);

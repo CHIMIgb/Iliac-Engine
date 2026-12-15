@@ -1,16 +1,14 @@
 /**
  * ui/AuthView.ts — Vista #/login: Iniciar sesión / Registrarse (C5a).
  *
- * Sustituye al antiguo AuthModal: misma lógica de formularios (validación,
- * apiLogin/apiRegister, errores del contrato en caja roja con el `message`
- * amigable) pero con wrapper de VISTA gestionada por el router hash (ver
- * main.ts): página a pantalla completa que cubre el editor montado detrás.
- * "Volver al editor" y Esc navegan a #/editor (nada se cierra: el editor
- * sigue vivo con su documento intacto).
+ * Rediseño split-screen (2026-12-14): panel de marca a la izquierda
+ * (glow radial del acento, logo, features del producto) y formulario a la
+ * derecha sobre el canvas — la card flotante desaparece. Misma lógica de
+ * formularios: validadores puros, apiLogin/apiRegister, errores del contrato
+ * con `message` amigable, toggle de visibilidad y estado de carga.
  *
- * UX (rediseño 2026-12): branding sobre la card, iconos lucide dentro de los
- * inputs, toggle de visibilidad de contraseña, submit a ancho completo con
- * estado de carga (spinner) y error con role="alert".
+ * Router hash (ver main.ts): "Volver al editor" y Esc navegan a #/editor;
+ * el editor queda montado y vivo detrás con su documento intacto.
  */
 import { apiLogin, apiRegister, ApiError } from '../io/api';
 import type { AuthSession } from '../io/session';
@@ -42,6 +40,13 @@ export function validateRegister({ nombre, apellido, login, password }: Register
   return null;
 }
 
+/** Features del producto para el panel de marca (copy de UI, no datos de juego). */
+const FEATURES: Array<{ icon: string; text: string }> = [
+  { icon: 'box', text: 'Editor 3D sectorial con reload en vivo' },
+  { icon: 'images', text: 'Sprite Tool: corta, anima y asigna a entidades' },
+  { icon: 'cloud', text: 'Tus proyectos y assets, guardados en la nube' },
+];
+
 export class AuthView {
   readonly el: HTMLDivElement;
   private tabLogin: HTMLButtonElement;
@@ -66,28 +71,42 @@ export class AuthView {
     this.el.className = 'auth-view';
     this.el.hidden = true;
 
-    // Branding sobre la card: contexto de producto (la página ya no es un vacío).
-    const brand = document.createElement('div');
-    brand.className = 'auth-brand';
-    const brandLogo = Icon('compass', 24);
-    brandLogo.classList.add('auth-brand__logo');
-    const brandName = document.createElement('span');
-    brandName.className = 'auth-brand__name';
-    brandName.textContent = 'Iliac Engine — RayCast Studio';
-    const brandSub = document.createElement('span');
-    brandSub.className = 'auth-brand__sub';
-    brandSub.textContent = 'Crea juegos RPG 3D retro en tu navegador';
-    brand.append(brandLogo, brandName, brandSub);
+    // ── Panel de marca (izquierda): identidad + features ──
+    const side = document.createElement('div');
+    side.className = 'auth-side';
 
-    const card = document.createElement('div');
-    card.className = 'modal auth-view__card';
+    const logo = Icon('compass', 40);
+    logo.classList.add('auth-side__logo');
+    const name = document.createElement('h1');
+    name.className = 'auth-side__name';
+    name.textContent = 'Iliac Engine';
+    const sub = document.createElement('span');
+    sub.className = 'auth-side__sub';
+    sub.textContent = 'RayCast Studio';
+    const tagline = document.createElement('span');
+    tagline.className = 'auth-side__tagline';
+    tagline.textContent = 'Crea juegos RPG 3D retro en tu navegador';
 
-    // Cabecera: título + volver al editor
-    const head = document.createElement('div');
-    head.className = 'auth-view__head';
-    const title = document.createElement('h2');
-    title.className = 'auth-view__title';
-    title.textContent = 'Cuenta de Iliac';
+    const features = document.createElement('ul');
+    features.className = 'auth-side__features';
+    for (const f of FEATURES) {
+      const li = document.createElement('li');
+      li.className = 'auth-side__feature';
+      li.appendChild(Icon(f.icon, 16));
+      const span = document.createElement('span');
+      span.textContent = f.text;
+      li.appendChild(span);
+      features.appendChild(li);
+    }
+
+    side.append(logo, name, sub, tagline, features);
+
+    // ── Panel de formulario (derecha): directo sobre el canvas ──
+    const main = document.createElement('div');
+    main.className = 'auth-main';
+
+    const top = document.createElement('div');
+    top.className = 'auth-main__top';
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'btn btn--ghost btn--sm';
@@ -95,8 +114,10 @@ export class AuthView {
     back.appendChild(Icon('arrow-left', 14));
     back.appendChild(document.createTextNode('Volver al editor'));
     back.addEventListener('click', () => navigate('#/editor'));
-    head.append(title, back);
-    card.appendChild(head);
+    top.appendChild(back);
+
+    const center = document.createElement('div');
+    center.className = 'auth-main__center';
 
     // Pestañas
     const tabs = document.createElement('div');
@@ -104,13 +125,11 @@ export class AuthView {
     this.tabLogin = this.makeTab('Iniciar sesión', true, () => this.showTab('login'));
     this.tabRegister = this.makeTab('Registrarse', false, () => this.showTab('register'));
     tabs.append(this.tabLogin, this.tabRegister);
-    card.appendChild(tabs);
 
     // Caja de error compartida (se rellena según el formulario activo)
     this.errorBox = document.createElement('div');
     this.errorBox.className = 'auth-error';
     this.errorBox.setAttribute('role', 'alert');
-    card.appendChild(this.errorBox);
 
     // Formulario de login
     this.formLogin = document.createElement('form');
@@ -125,7 +144,6 @@ export class AuthView {
       e.preventDefault();
       void this.doLogin();
     });
-    card.appendChild(this.formLogin);
 
     // Formulario de registro
     this.formRegister = document.createElement('form');
@@ -143,9 +161,11 @@ export class AuthView {
       e.preventDefault();
       void this.doRegister();
     });
-    card.appendChild(this.formRegister);
 
-    this.el.append(brand, card);
+    center.append(tabs, this.errorBox, this.formLogin, this.formRegister);
+    main.append(top, center);
+
+    this.el.append(side, main);
     this.showTab('login');
   }
 

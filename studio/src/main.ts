@@ -543,6 +543,8 @@ accountBtn.addEventListener('click', async () => {
     cloudProjectId = null;
     updateAccountButton();
     showToast('Sesión cerrada — inicia sesión para guardar', 'info');
+    // El logout lleva a la vista de login (el editor queda vivo detrás).
+    navigate('#/login');
     return;
   }
   navigate('#/login');
