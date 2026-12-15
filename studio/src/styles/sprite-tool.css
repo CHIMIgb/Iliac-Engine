@@ -1,0 +1,577 @@
+/* --- Sprite Tool (F5) --- */
+.sprite-tool__modal {
+  width: 720px;
+  height: 560px;
+}
+
+/* PestaÃ±as de pasos: header con borde inferior de 2px en la activa */
+.sprite-tool__tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3) 0;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.sprite-tool__tab {
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sprite-tool__tab:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.sprite-tool__tab--active {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent-primary);
+}
+
+.sprite-tool__tab:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sprite-tool__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  min-height: 0;
+}
+
+.sprite-tool__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sprite-tool__dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 180px;
+  padding: var(--space-4);
+  border: 2px dashed var(--border-default);
+  border-radius: var(--radius-lg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: center;
+}
+
+.sprite-tool__dropzone:hover,
+.sprite-tool__dropzone--over {
+  border-color: var(--accent-primary);
+  background: var(--bg-surface);
+}
+
+.sprite-tool__dropzone-icon {
+  color: var(--text-muted);
+}
+
+.sprite-tool__dropzone-sub {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.sprite-tool__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sprite-tool__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.sprite-tool__input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  outline: none;
+}
+
+.sprite-tool__input:focus {
+  border-color: var(--border-focus);
+}
+
+.sprite-tool__preview {
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+}
+
+.sprite-tool__meta {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* --- Sprite Tool Â· Paso 2 (Cortar) --- */
+.sprite-tool__cut-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sprite-tool__mode {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+/* Selector Auto | Manual (segmentos) */
+.sprite-tool__segments {
+  display: inline-flex;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.sprite-tool__segment {
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sprite-tool__segment + .sprite-tool__segment {
+  border-left: 1px solid var(--border-default);
+}
+
+.sprite-tool__segment:hover {
+  background: var(--bg-hover);
+}
+
+.sprite-tool__segment.active {
+  background: var(--accent-primary);
+  color: var(--text-inverse);
+}
+
+.sprite-tool__cellinfo {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  align-self: center;
+  padding-bottom: var(--space-1);
+}
+
+.sprite-tool__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.sprite-tool__number {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.sprite-tool__number input {
+  width: 84px;
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  outline: none;
+}
+
+.sprite-tool__number input:focus {
+  border-color: var(--border-focus);
+}
+
+.sprite-tool__checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.sprite-tool__cut-status {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.sprite-tool__cut-status--warn {
+  color: var(--accent-warning);
+}
+
+.sprite-tool__canvas-wrap {
+  display: flex;
+  justify-content: center;
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+  overflow: auto;
+}
+
+.sprite-tool__canvas {
+  image-rendering: pixelated;
+  max-width: 100%;
+  background: var(--bg-surface);
+}
+
+.sprite-tool__frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--space-2);
+  max-height: 180px;
+  overflow-y: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+/* --- Sprite Tool: Biblioteca (Fase D) â€” cards de anims guardadas --- */
+.sprite-tool__library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 360px;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+
+/* Header de Biblioteca / Mis Sprites: tÃ­tulo + botÃ³n Refrescar. */
+.sprite-tool__library-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) 0;
+}
+
+.sprite-tool__refresh {
+  color: var(--text-muted);
+}
+
+.sprite-tool__refresh:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+/* Fase G: botÃ³n Eliminar de la Biblioteca (icono papelera, rojo en hover). */
+.sprite-tool__library-delete {
+  color: var(--text-muted);
+}
+
+.sprite-tool__library-delete:hover:not(:disabled) {
+  color: var(--accent-danger);
+}
+
+.sprite-tool__library-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+}
+
+.sprite-tool__library-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sprite-tool__library-name {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sprite-tool__library-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sprite-tool__library-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.sprite-tool__library-thumb {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+}
+
+.sprite-tool__library-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+.sprite-tool__thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-1);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.sprite-tool__thumb img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.sprite-tool__thumb span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* BotÃ³n âœ• para quitar un frame de la anim (7d) */
+.sprite-tool__thumb {
+  position: relative;
+}
+
+.sprite-tool__thumb--remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--bg-active);
+  color: var(--text-primary);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.sprite-tool__thumb:hover .sprite-tool__thumb--remove {
+  opacity: 1;
+}
+
+/* Fila "AÃ±adir frame" + menÃº de thumbs (7d) */
+.sprite-tool__add-frame {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sprite-tool__add-frame-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.sprite-tool__add-frame-menu .sprite-tool__thumb {
+  cursor: pointer;
+  border: 1px solid var(--border-default);
+}
+
+.sprite-tool__add-frame-menu .sprite-tool__thumb:hover {
+  border-color: var(--accent-primary);
+}
+
+/* --- Sprite Tool Â· Paso 3 (Animar) --- */
+.sprite-tool__anim-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+.sprite-tool__anim-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sprite-tool__anim-side-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sprite-tool__anim-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.sprite-tool__anim-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.sprite-tool__anim-item:hover {
+  background: var(--bg-hover);
+}
+
+.sprite-tool__anim-item.active {
+  border-color: var(--accent-primary);
+  background: var(--bg-surface);
+}
+
+.sprite-tool__anim-name {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sprite-tool__anim-badge {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sprite-tool__anim-item .btn--icon {
+  flex-shrink: 0;
+}
+
+.sprite-tool__anim-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.sprite-tool__preview-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.sprite-tool__preview-frame {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.sprite-tool__preview-ctl {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.sprite-tool__field-name {
+  width: 140px;
+}
+
+.sprite-tool__fps {
+  width: 64px;
+}
+
+.sprite-tool__frames--dnd {
+  max-height: 120px;
+}
+
+.sprite-tool__dnd {
+  cursor: grab;
+  user-select: none;
+}
+
+.sprite-tool__dnd.dragging {
+  opacity: 0.5;
+  border-style: dashed;
+}
+
+.sprite-tool__dnd.over {
+  border-color: var(--border-focus);
+  background: var(--bg-hover);
+  box-shadow: 0 0 0 1px var(--border-focus);
+}
+
+.sprite-tool__select {
+  width: auto;
+  min-width: 180px;
+}
+
+.sprite-tool__assign {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+}
+
+.sprite-tool__assign .sprite-tool__label {
+  margin-right: auto;
+}
