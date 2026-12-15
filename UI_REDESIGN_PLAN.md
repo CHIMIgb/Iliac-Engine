@@ -54,10 +54,11 @@ Descartadas: bento grids (dashboards), glassmorphism/blur (ruidoso y caro junto 
 
 ## 4. Fases
 
-### F1 · Tokens y base `⏳ Pendiente`
-- [ ] Escalera de superficies + hairline + radios + sombra flotante + tokens de motion en `styles/tokens.css`.
-- [ ] Reset/scrollbar con el nuevo lenguaje; regla `[hidden]` intacta.
-- [ ] Impacto global inmediato sin tocar selectores de componentes (los componentes siguen con sus variables).
+### F1 · Tokens y base `✅ Realizada (2026-12-14 — pendiente validación del usuario)`
+- [x] Escalera de superficies + hairline + radios + sombra flotante + tokens de motion en `styles/tokens.css`.
+- [x] Fix de paso: `--font-mono` se usaba en sprite-tool.css sin estar definida → alias de `--font-code`.
+- [x] `DESIGN.md §2` reescrito con la nueva spec de tokens.
+- [ ] Impacto global inmediato sin tocar selectores de componentes (los componentes siguen con sus variables). ← a validar en el smoke
 - Criterio: la app cambia de "sensación" con solo tokens; nada roto.
 
 ### F2 · Shell `⏳ Pendiente`

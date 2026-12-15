@@ -1,6 +1,8 @@
 /* ============================================
-   RayCast Studio â€” Design System Tokens
-   Paleta: Catppuccin Mocha
+   RayCast Studio — Design System Tokens
+   "Calm Dark" (Linear/Raycast): base Catppuccin Mocha
+   reajustada — elevación por luminancia, bordes hairline.
+   Spec: UI_REDESIGN_PLAN.md §2 · DESIGN.md §2
    ============================================ */
 
 /* --- Variables globales --- */
@@ -23,35 +25,46 @@
 }
 
 :root {
-  /* Fondos */
-  --bg-primary: #1e1e2e;
-  --bg-panel: #181825;
-  --bg-surface: #313244;
-  --bg-hover: #45475a;
-  --bg-active: #585b70;
-  --bg-input: #11111b;
+  /* ── Escalera de superficies ("Calm Dark" — elevación por luminancia) ──
+     La profundidad se lee por este orden de oscuro a claro, no por sombras
+     ni bordes duros (UI_REDESIGN_PLAN.md §2). Catppuccin Mocha reajustado. */
+  --bg-canvas: #11111b;    /* página, detrás de todo */
+  --bg-panel: #181825;     /* paneles, toolbar, cards */
+  --bg-surface: #1e1e2e;   /* superficie sobre panel: cards internas, chips */
+  --bg-elevated: #24243a;  /* flotantes: modales, popovers, menús */
+  --bg-primary: var(--bg-canvas);   /* alias histórico: fondo de app/página */
+  --bg-hover: rgba(205, 220, 244, 0.07);   /* hover sutil */
+  --bg-active: rgba(205, 220, 244, 0.12);  /* active/seleccionado */
+  --bg-input: #11111b;     /* campo de texto hundido */
 
   /* Texto */
   --text-primary: #cdd6f4;
   --text-secondary: #a6adc8;
   --text-muted: #6c7086;
-  --text-inverse: #1e1e2e;
+  --text-inverse: #11111b;
 
-  /* Acentos */
+  /* Acentos (solo estados y acción primaria; nunca decoración) */
   --accent-primary: #89b4fa;
   --accent-success: #a6e3a1;
   --accent-warning: #f9e2af;
   --accent-danger: #f38ba8;
   --accent-info: #94e2d5;
 
-  /* Bordes */
-  --border-default: #313244;
+  /* ── Bordes hairline (delinean sin separar) ── */
+  --border-hairline: rgba(205, 220, 244, 0.08);
+  --border-hairline-strong: rgba(205, 220, 244, 0.14);
+  --border-default: var(--border-hairline);  /* alias histórico: todo borde pasa a hairline */
+  --border-divider: rgba(205, 220, 244, 0.06);
   --border-focus: #89b4fa;
-  --border-divider: #1e1e2e;
 
-  /* TipografÃ­a */
+  /* Sombra flotante única (modales, popovers, toasts) y foco */
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-hairline);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+
+  /* Tipografía */
   --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-code: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-mono: var(--font-code);  /* alias usado por sprite-tool.css */
   --font-size-xs: 10px;
   --font-size-sm: 11px;
   --font-size-base: 12px;
@@ -70,10 +83,15 @@
   --statusbar-height: 24px;
   --panel-width: 280px;
 
-  /* Bordes redondeados */
+  /* Bordes redondeados: 4 controles pequeños · 6 botones/inputs · 10 cards */
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-lg: 10px;
+
+  /* Micro-movimiento */
+  --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --ease-out: cubic-bezier(0.25, 0.8, 0.4, 1);
 }
 
 /* --- Reset --- */

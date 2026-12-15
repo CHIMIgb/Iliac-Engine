@@ -20,16 +20,21 @@
 
 ## 2. Paleta de Colores
 
-### Base (tema dark)
+> **Rediseño "Calm Dark" (2026-12-14, `UI_REDESIGN_PLAN.md` F1):** la profundidad se lee por una **escalera de superficies por luminancia** (de oscuro a claro), no por sombras ni bordes duros. Base Catppuccin Mocha reajustada; bordes **hairline** translúcidos.
 
-| Token | Hex | Uso |
-|-------|-----|-----|
-| `bg-primary` | `#1e1e2e` | Fondo principal de la app |
-| `bg-panel` | `#181825` | Fondo de paneles laterales |
-| `bg-surface` | `#313244` | Superficies elevadas (cards, dropdowns) |
-| `bg-hover` | `#45475a` | Estado hover de items clickeables |
-| `bg-active` | `#585b70` | Estado active/seleccionado |
-| `bg-input` | `#11111b` | Fondo de inputs y campos de texto |
+### Escalera de superficies (de oscuro a claro)
+
+| Token | Valor | Nivel | Uso |
+|-------|-------|-------|-----|
+| `bg-canvas` | `#11111b` | 0 | Fondo de página, detrás de todo |
+| `bg-panel` | `#181825` | 1 | Paneles, toolbar, cards |
+| `bg-surface` | `#1e1e2e` | 2 | Superficie sobre panel: cards internas, chips |
+| `bg-elevated` | `#24243a` | 3 | Flotantes: modales, popovers, menús |
+| `bg-input` | `#11111b` | — | Campo de texto hundido |
+| `bg-hover` | `rgba(205,220,244,0.07)` | — | Estado hover de items clickeables |
+| `bg-active` | `rgba(205,220,244,0.12)` | — | Estado active/seleccionado |
+
+`bg-primary` es alias histórico de `bg-canvas` (fondo de app/página).
 
 ### Texto
 
@@ -38,9 +43,9 @@
 | `text-primary` | `#cdd6f4` | Texto principal |
 | `text-secondary` | `#a6adc8` | Texto secundario, labels, hints |
 | `text-muted` | `#6c7086` | Texto deshabilitado, placeholders |
-| `text-inverse` | `#1e1e2e` | Texto sobre fondo de acento |
+| `text-inverse` | `#11111b` | Texto sobre fondo de acento |
 
-### Acentos
+### Acentos (solo estados y acción primaria; nunca decoración)
 
 | Token | Hex | Uso |
 |-------|-----|-----|
@@ -50,13 +55,23 @@
 | `accent-danger` | `#f38ba8` | Errores, eliminaciones |
 | `accent-info` | `#94e2d5` | Información, tooltips |
 
-### Bordes y Separadores
+### Bordes hairline (delinean sin separar)
 
-| Token | Hex | Uso |
-|-------|-----|-----|
-| `border-default` | `#313244` | Bordes de paneles, inputs |
+| Token | Valor | Uso |
+|-------|-------|-----|
+| `border-hairline` | `rgba(205,220,244,0.08)` | Bordes normales (`border-default` es alias) |
+| `border-hairline-strong` | `rgba(205,220,244,0.14)` | Bordes de hover/énfasis |
+| `border-divider` | `rgba(205,220,244,0.06)` | Separadores entre secciones |
 | `border-focus` | `#89b4fa` | Borde con foco (inputs, botones) |
-| `border-divider` | `#1e1e2e` | Separadores entre secciones |
+
+### Sombra, foco y movimiento
+
+| Token | Valor | Uso |
+|-------|-------|-----|
+| `shadow-float` | `0 16px 40px rgba(0,0,0,0.45), 0 0 0 1px border-hairline` | Única sombra: solo flotantes (modales, popovers, toasts) |
+| `focus-ring` | `0 0 0 2px accent-primary 35%` | Foco visible consistente |
+| `dur-fast` / `dur-base` | `120ms` / `160ms` | Micro-movimiento (con `ease-out`) |
+| `radius-sm/md/lg` | `4px / 6px / 10px` | Controles pequeños / botones e inputs / cards y modales |
 
 ---
 
