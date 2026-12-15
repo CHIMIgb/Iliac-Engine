@@ -27,6 +27,7 @@ import { createCloudProject, loadCloudMostRecent, saveCloudProject } from './io/
 import { createFromTemplate, isEmptyDoc, loadStartProject } from './io/StartProject';
 import { openMyProject } from './io/MyProjects';
 import { deleteSpriteAsset, listAudioUrls, listSpriteAssets, uploadAudioFiles, uploadSpriteFrames } from './io/assetApi';
+import { initRouter } from './router';
 
 // ── Layout ─────────────────────────────────────────────────────
 const app = document.getElementById('app');
@@ -717,3 +718,15 @@ doc.onChange(scheduleReload);
 function toRawProject(d: EditorState): Record<string, unknown> {
   return JSON.parse(JSON.stringify(d)) as Record<string, unknown>;
 }
+
+// ── Router hash (esqueleto para vistas futuras) ────────────────
+// El Studio es hoy una sola vista: el editor (que ya está montado arriba).
+// El router normaliza la URL (cualquier hash desconocido → #/editor) y deja
+// aquí el punto de enganche: las vistas futuras (galería, ajustes…) registran
+// su handler de montaje en este objeto y se navegan con navigate('#/ruta').
+initRouter({
+  '#/editor': () => {
+    /* El editor ya está montado; ocultar/mostrar entre vistas lo decidirán
+       las futuras al registrarse. */
+  },
+});

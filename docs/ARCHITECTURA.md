@@ -181,7 +181,9 @@ TypeScript + Vite + Vitest. Editor documental: el **`EditorState` es la fuente d
 ```
 studio/src/
 ├── main.ts               # Bootstrap: layout, toolbar, atajos, wiring, persistencia, reload en vivo
-├── style.css             # Design System (tokens Catppuccin Mocha en CSS)
+├── router.ts             # Router hash mínimo (sin dependencias): normaliza la URL a #/editor y deja el punto de enganche para vistas futuras (galería, ajustes…)
+├── style.css             # Punto de entrada de estilos: @import de styles/ (el orden importa)
+├── styles/               # CSS dividido por secciones: tokens.css (variables + reset), layout.css (shell), components.css (panel/botones/toast/input/kbd), modals.css (auth, proyectos, dungeon, entidades), sprite-tool.css (F5)
 ├── sample-project.ts     # Autoría (C5d): genera la plantilla `tpl-studio` (montaña + río, 2.500 sectores). NO entra al runtime ni al bundle
 ├── engine.d.ts           # Tipos del motor (`@engine/*`) para el editor + playtest
 ├── editor/               # editor/types.ts (Editable*) + editor/EditorState.ts (documento + mutadores + onChange + applyFrom)
