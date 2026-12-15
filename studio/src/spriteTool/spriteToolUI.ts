@@ -1707,14 +1707,12 @@ private async loadPixelFromDataUrl(url: string): Promise<PixelImage | null> {
     }
     this.saveBtn.disabled = false;
     if (this.onSaveRequested) {
-      // Mapa key → dataURL para que main.ts suba cada frame al middleware.
+      // Mapa key → dataURL para que main.ts suba cada frame a la API (C5c).
       const frameDataUrls: Record<string, string> = {};
       for (let i = 0; i < all.length; i++) {
         frameDataUrls[all[i]!.key] = all[i]!.dataUrl;
       }
       void this.onSaveRequested(out, frameDataUrls);
-    } else {
-      showToast('Guardado real pendiente (siguiente paso)', 'info');
     }
   }
 
