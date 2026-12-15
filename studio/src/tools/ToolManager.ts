@@ -954,7 +954,7 @@ export class ToolManager {
     const vegTiposWrap = mkRow('Tipos (claves de texturas, separadas por coma)');
     const vegTipos = document.createElement('input');
     vegTipos.type = 'text';
-    vegTipos.placeholder = 'tree_oak, tree_pine, bush';
+    vegTipos.placeholder = 'pino, roble, arbusto o clave de textura';
     vegTipos.setAttribute('list', 'veg-tex-keys');
     vegTipos.style.cssText = SEL_CSS;
     vegTiposWrap.appendChild(vegTipos);
@@ -1183,13 +1183,17 @@ export class ToolManager {
         // (bug del usuario 2026-12-15: tipos inexistentes = nada se pinta).
         const texKeys = Object.keys(this.doc.world.textures ?? {});
         const parsed = vegTipos.value.split(',').map((t) => t.trim()).filter(Boolean);
-        const fuentes = parsed.length > 0 ? parsed : curVeg().tipos;
+        let fuentes = parsed.length > 0 ? parsed : curVeg().tipos;
+        let avisoDefault = '';
+        if (fuentes.length === 0) {
+          // Activar sin escribir nada = la especie por defecto (siempre existe).
+          fuentes = ['pino'];
+          avisoDefault = ' (especie por defecto: pino — cámbiala en Tipos)';
+        }
         const existentes = fuentes.filter((t) => texKeys.includes(t) || VEG_SPECIES[t] != null);
         if (existentes.length === 0) {
           this.cb.onNotice?.(
-            texKeys.length === 0
-              ? 'Escribe especies (pino, roble, arbusto) o sube un árbol con la Sprite Tool'
-              : `Ninguna de esas claves es textura o especie. Disponibles: ${[...texKeys, ...Object.keys(VEG_SPECIES)].slice(0, 6).join(', ')}…`,
+            `Ninguna de esas claves es textura o especie. Disponibles: ${[...texKeys, ...Object.keys(VEG_SPECIES)].slice(0, 6).join(', ')}…`,
             'warning',
           );
           vegChk.checked = false;
@@ -1200,7 +1204,7 @@ export class ToolManager {
           this.cb.onNotice?.(`Tipos inválidos ignorados: ${fuentes.filter((t) => !texKeys.includes(t) && VEG_SPECIES[t] == null).join(', ')}`, 'warning');
         }
         this.doc.setVegetation({ ...curVeg(), tipos: existentes });
-        this.cb.onNotice?.('Vegetación activada en el mundo', 'success');
+        this.cb.onNotice?.(`Vegetación activada en el mundo${avisoDefault}`, 'success');
       } else {
         this.doc.setVegetation(null);
         this.cb.onNotice?.('Vegetación retirada', 'success');
