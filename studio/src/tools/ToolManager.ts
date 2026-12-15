@@ -954,9 +954,15 @@ export class ToolManager {
     const vegTipos = document.createElement('input');
     vegTipos.type = 'text';
     vegTipos.placeholder = 'tree_oak, tree_pine, bush';
+    vegTipos.setAttribute('list', 'veg-tex-keys');
     vegTipos.style.cssText = SEL_CSS;
     vegTiposWrap.appendChild(vegTipos);
     vegSec.appendChild(vegTiposWrap);
+
+    // Autocompletado nativo con las claves de textura REALES del proyecto.
+    const vegTexKeys = document.createElement('datalist');
+    vegTexKeys.id = 'veg-tex-keys';
+    panel.appendChild(vegTexKeys);
 
     const vegScaleWrap = mkRow('Escala min / max');
     const vegScaleRow = document.createElement('div');
@@ -1026,6 +1032,16 @@ export class ToolManager {
         vegTipos.value = v ? v.tipos.join(', ') : '';
         vegScaleMin.value = String(v?.scaleMin ?? 0.8);
         vegScaleMax.value = String(v?.scaleMax ?? 1.3);
+        // Claves de textura reales → datalist + estado de disponibilidad.
+        const texKeys = Object.keys(this.doc.world.textures ?? {});
+        vegTexKeys.textContent = '';
+        for (const k of texKeys) {
+          const o = document.createElement('option');
+          o.value = k;
+          vegTexKeys.appendChild(o);
+        }
+        const parsed = vegTipos.value.split(',').map((t) => t.trim()).filter(Boolean);
+        const missing = parsed.filter((t) => !texKeys.includes(t));
         // Estimación: bounding box de los vértices × densidad (tope 5000).
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         for (const vtx of this.doc.world.vertices) {
@@ -1035,14 +1051,18 @@ export class ToolManager {
           if (vtx.y > maxY) maxY = vtx.y;
         }
         if (!v) {
-          vegEstimate.textContent = 'Sin vegetación — escribe tipos y activa';
+          vegEstimate.textContent = parsed.length === 0
+            ? 'Sin vegetación — escribe tipos y activa'
+            : `Sin vegetación · ${missing.length === parsed.length ? 'NINGUNA textura existe' : `sin textura: ${missing.join(', ')}`}`;
           return;
         }
         const dens = Number(vegDensity.value) || 0;
         const count = Number.isFinite(minX)
           ? Math.min(5000, Math.floor((maxX - minX) * (maxY - minY) * dens))
           : 0;
-        vegEstimate.textContent = `≈ ${count} instancias · ${this.doc.world.vertices.length} vértices`;
+        vegEstimate.textContent = `≈ ${count} instancias`
+          + (missing.length > 0 ? ` · sin textura: ${missing.join(', ')}` : '')
+          + ` · ${this.doc.world.vertices.length} vértices`;
         return;
       }
       if (isReal) {
@@ -1158,14 +1178,27 @@ export class ToolManager {
     };
     vegChk.addEventListener('change', () => {
       if (vegChk.checked) {
-        // Sin tipos el contrato es inválido: no activar y avisar (bug 2026-12-15).
-        if (curVeg().tipos.length === 0) {
-          this.cb.onNotice?.('Escribe al menos un tipo de textura (p. ej. tree_oak) antes de activar', 'warning');
+        // Solo activar con claves de textura que EXISTAN (bug del usuario
+        // 2026-12-15: tipos inexistentes = nada se pinta y sin feedback).
+        const texKeys = Object.keys(this.doc.world.textures ?? {});
+        const parsed = vegTipos.value.split(',').map((t) => t.trim()).filter(Boolean);
+        const fuentes = parsed.length > 0 ? parsed : curVeg().tipos;
+        const existentes = fuentes.filter((t) => texKeys.includes(t));
+        if (existentes.length === 0) {
+          this.cb.onNotice?.(
+            texKeys.length === 0
+              ? 'El proyecto no tiene texturas: sube un árbol con la Sprite Tool primero'
+              : `Ninguna de esas texturas existe. Disponibles: ${texKeys.slice(0, 5).join(', ')}${texKeys.length > 5 ? '…' : ''}`,
+            'warning',
+          );
           vegChk.checked = false;
           sync();
           return;
         }
-        this.doc.setVegetation(curVeg());
+        if (existentes.length < fuentes.length) {
+          this.cb.onNotice?.(`Tipos sin textura ignorados: ${fuentes.filter((t) => !texKeys.includes(t)).join(', ')}`, 'warning');
+        }
+        this.doc.setVegetation({ ...curVeg(), tipos: existentes });
         this.cb.onNotice?.('Vegetación activada en el mundo', 'success');
       } else {
         this.doc.setVegetation(null);
