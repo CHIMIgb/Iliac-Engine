@@ -1,4 +1,7 @@
-/* --- Layout --- */
+/* --- Layout ("Calm Dark" — shell del editor) --- */
+/* Chrome del shell: toolbar, panel derecho y statusbar. Los estados de los
+   botones individuales viven en components.css (F3). Bordes hairline: la
+   profundidad la da la escalera de superficies, no los bordes. */
 .app {
   display: flex;
   flex-direction: column;
@@ -9,7 +12,7 @@
 .toolbar {
   height: var(--toolbar-height);
   background: var(--bg-panel);
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;
   padding: 0 var(--space-2);
@@ -26,8 +29,8 @@
 
 .toolbar__separator {
   width: 1px;
-  height: 20px;
-  background: var(--border-default);
+  height: 18px;
+  background: var(--border-hairline-strong);
   margin: 0 var(--space-2);
 }
 
@@ -35,10 +38,12 @@
   flex: 1;
 }
 
+/* Nombre del proyecto al centro del toolbar: la pieza con más jerarquía. */
 .toolbar__label {
   font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  font-weight: 500;
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: 0.2px;
 }
 
 .main-area {
@@ -63,7 +68,7 @@
 .panel-right {
   width: var(--panel-width);
   background: var(--bg-panel);
-  border-left: 1px solid var(--border-default);
+  border-left: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -75,14 +80,16 @@
   border-left: none;
 }
 
+/* Statusbar: discreta y técnica — mono 10px, muted, separadores hairline. */
 .statusbar {
   height: var(--statusbar-height);
   background: var(--bg-panel);
-  border-top: 1px solid var(--border-default);
+  border-top: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;
   padding: 0 var(--space-3);
   gap: var(--space-4);
+  font-family: var(--font-code);
   font-size: var(--font-size-xs);
   color: var(--text-muted);
   flex-shrink: 0;
@@ -92,11 +99,11 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  white-space: nowrap;
 }
 
 .statusbar__separator {
   width: 1px;
   height: 12px;
-  background: var(--border-default);
+  background: var(--border-hairline-strong);
 }
-

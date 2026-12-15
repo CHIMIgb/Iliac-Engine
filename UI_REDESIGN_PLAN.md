@@ -61,11 +61,11 @@ Descartadas: bento grids (dashboards), glassmorphism/blur (ruidoso y caro junto 
 - [ ] Impacto global inmediato sin tocar selectores de componentes (los componentes siguen con sus variables). ← a validar en el smoke
 - Criterio: la app cambia de "sensación" con solo tokens; nada roto.
 
-### F2 · Shell `⏳ Pendiente`
-- [ ] Toolbar: botones con estados suaves (hover/active/disabled/focus), badges de herramienta más discretos, separadores hairline.
-- [ ] Botón de cuenta («Cerrar sesión» rojo / «Iniciar sesión») con el nuevo lenguaje.
-- [ ] Statusbar: más discreta (mono, muted, separadores hairline).
-- [ ] Panel derecho colapsable + viewport chrome (bordes hairline).
+### F2 · Shell `✅ Realizada (2026-12-14 — pendiente validación del usuario)`
+- [x] Toolbar: bordes y separadores hairline (fuerte para separadores de grupo), nombre del proyecto con más jerarquía.
+- [x] Statusbar: discreta y técnica — JetBrains Mono 10px, muted, separadores hairline.
+- [x] Panel derecho y viewport chrome con hairline.
+- [ ] Botones del toolbar con estados suaves → **movido a F3** (viven en `components.css`, su archivo; evitar doble toque).
 - Criterio: shell profesional; herramientas intactas.
 
 ### F3 · Componentes `⏳ Pendiente`
