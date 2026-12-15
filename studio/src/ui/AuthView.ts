@@ -1,19 +1,44 @@
 /**
- * ui/AuthModal.ts — Login / Registro del Studio (C5a).
+ * ui/AuthView.ts — Vista #/login: Iniciar sesión / Registrarse (C5a).
  *
- * Modal con dos pestañas (Iniciar sesión / Registrarse) que consume la API
- * del backend vía apiLogin/apiRegister. Los errores del contrato se muestran
- * en una caja roja con el `message` amigable (nunca el code crudo; el code
- * queda para el código, no para el usuario).
- *
- * Patrón de modal idéntico a DungeonBrowser (overlay + .modal + header/
- * footer + cierre con Esc/overlay/×), siguiendo DESIGN.md.
+ * Sustituye al antiguo AuthModal: misma lógica de formularios (validación,
+ * apiLogin/apiRegister, errores del contrato en caja roja con el `message`
+ * amigable) pero con wrapper de VISTA gestionada por el router hash (ver
+ * main.ts): página a pantalla completa que cubre el editor montado detrás.
+ * "Volver al editor" y Esc navegan a #/editor (nada se cierra: el editor
+ * sigue vivo con su documento intacto).
  */
 import { apiLogin, apiRegister, ApiError } from '../io/api';
 import type { AuthSession } from '../io/session';
+import { navigate } from '../router';
 
-export class AuthModal {
-  private overlay: HTMLDivElement;
+export interface LoginInput {
+  login: string;
+  password: string;
+}
+
+export interface RegisterInput {
+  nombre: string;
+  apellido: string;
+  login: string;
+  email: string;
+  password: string;
+}
+
+/** Validadores puros: mensaje de error, o null si el formulario es válido. */
+export function validateLogin({ login, password }: LoginInput): string | null {
+  if (!login || !password) return 'Usuario y contraseña son obligatorios';
+  return null;
+}
+
+export function validateRegister({ nombre, apellido, login, password }: RegisterInput): string | null {
+  if (!nombre || !apellido || !login) return 'Nombre, apellido y usuario son obligatorios';
+  if (password.length < 8) return 'La contraseña debe tener al menos 8 caracteres';
+  return null;
+}
+
+export class AuthView {
+  readonly el: HTMLDivElement;
   private tabLogin: HTMLButtonElement;
   private tabRegister: HTMLButtonElement;
   private formLogin: HTMLFormElement;
@@ -21,45 +46,51 @@ export class AuthModal {
   private errorBox: HTMLDivElement;
   private submitLogin: HTMLButtonElement;
   private submitRegister: HTMLButtonElement;
-  private onSuccess: ((session: AuthSession) => void) | null = null;
+  private readonly onAuthed: (session: AuthSession) => void;
   private busy = false;
 
-  constructor() {
-    this.overlay = document.createElement('div');
-    this.overlay.className = 'modal-overlay auth-modal';
-    this.overlay.addEventListener('mousedown', (e) => {
-      if (e.target === this.overlay) this.close();
-    });
+  /** Document-level: Esc vuelve al editor mientras la vista está visible. */
+  private readonly onKey = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') navigate('#/editor');
+  };
 
-    const modal = document.createElement('div');
-    modal.className = 'modal';
+  constructor(onAuthed: (session: AuthSession) => void) {
+    this.onAuthed = onAuthed;
 
-    // Cabecera
-    const header = document.createElement('div');
-    header.className = 'modal__header';
+    this.el = document.createElement('div');
+    this.el.className = 'auth-view';
+    this.el.hidden = true;
+
+    const card = document.createElement('div');
+    card.className = 'modal auth-view__card';
+
+    // Cabecera: título + volver al editor
+    const head = document.createElement('div');
+    head.className = 'auth-view__head';
     const title = document.createElement('h2');
-    title.className = 'modal__title';
+    title.className = 'auth-view__title';
     title.textContent = 'Cuenta de Iliac';
-    const closeX = document.createElement('button');
-    closeX.className = 'btn btn--icon';
-    closeX.title = 'Cerrar (Esc)';
-    closeX.textContent = '×';
-    closeX.addEventListener('click', () => this.close());
-    header.append(title, closeX);
-    modal.appendChild(header);
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'btn btn--ghost btn--sm';
+    back.title = 'Volver al editor';
+    back.textContent = 'Volver al editor';
+    back.addEventListener('click', () => navigate('#/editor'));
+    head.append(title, back);
+    card.appendChild(head);
 
     // Pestañas
     const tabs = document.createElement('div');
     tabs.className = 'auth-tabs';
-    this.tabLogin = this.makeTab('Iniciar sesión', true, () => this.show('login'));
-    this.tabRegister = this.makeTab('Registrarse', false, () => this.show('register'));
+    this.tabLogin = this.makeTab('Iniciar sesión', true, () => this.showTab('login'));
+    this.tabRegister = this.makeTab('Registrarse', false, () => this.showTab('register'));
     tabs.append(this.tabLogin, this.tabRegister);
-    modal.appendChild(tabs);
+    card.appendChild(tabs);
 
     // Caja de error compartida (se rellena según el formulario activo)
     this.errorBox = document.createElement('div');
     this.errorBox.className = 'auth-error';
-    modal.appendChild(this.errorBox);
+    card.appendChild(this.errorBox);
 
     // Formulario de login
     this.formLogin = document.createElement('form');
@@ -74,7 +105,7 @@ export class AuthModal {
       e.preventDefault();
       void this.doLogin();
     });
-    modal.appendChild(this.formLogin);
+    card.appendChild(this.formLogin);
 
     // Formulario de registro
     this.formRegister = document.createElement('form');
@@ -92,30 +123,28 @@ export class AuthModal {
       e.preventDefault();
       void this.doRegister();
     });
-    modal.appendChild(this.formRegister);
+    card.appendChild(this.formRegister);
 
-    this.overlay.appendChild(modal);
-    this.show('login');
+    this.el.appendChild(card);
+    this.showTab('login');
   }
 
-  /** Abre el modal; onSuccess recibe la sesión al autenticarse. */
-  open(onSuccess: (session: AuthSession) => void): void {
-    this.onSuccess = onSuccess;
+  /** Visible: cubre el editor (que sigue montado y vivo detrás). */
+  show(): void {
+    this.el.hidden = false;
     this.setError(null);
-    document.body.appendChild(this.overlay);
     this.formLogin.querySelector('input')?.focus();
     document.addEventListener('keydown', this.onKey);
   }
 
-  close(): void {
-    this.overlay.remove();
+  hide(): void {
+    this.el.hidden = true;
     document.removeEventListener('keydown', this.onKey);
-    this.onSuccess = null;
   }
 
-  private onKey = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape') this.close();
-  };
+  isVisible(): boolean {
+    return !this.el.hidden;
+  }
 
   private makeTab(label: string, initial: boolean, onSelect: () => void): HTMLButtonElement {
     const btn = document.createElement('button');
@@ -167,7 +196,7 @@ export class AuthModal {
   }
 
   /** Muestra Login o Registro y limpia el error de la pestaña anterior. */
-  private show(which: 'login' | 'register'): void {
+  private showTab(which: 'login' | 'register'): void {
     const login = which === 'login';
     this.tabLogin.classList.toggle('active', login);
     this.tabRegister.classList.toggle('active', !login);
@@ -180,8 +209,9 @@ export class AuthModal {
     if (this.busy) return;
     const login = (this.formLogin.querySelector('#login-login-c5a') as HTMLInputElement).value.trim();
     const password = (this.formLogin.querySelector('#login-password-c5a') as HTMLInputElement).value;
-    if (!login || !password) {
-      this.setError('Usuario y contraseña son obligatorios');
+    const error = validateLogin({ login, password });
+    if (error) {
+      this.setError(error);
       return;
     }
     this.setBusy(true);
@@ -205,12 +235,9 @@ export class AuthModal {
     const email = val('reg-email');
     const password = (this.formRegister.querySelector('#reg-password-c5a') as HTMLInputElement).value;
 
-    if (!nombre || !apellido || !login) {
-      this.setError('Nombre, apellido y usuario son obligatorios');
-      return;
-    }
-    if (password.length < 8) {
-      this.setError('La contraseña debe tener al menos 8 caracteres');
+    const error = validateRegister({ nombre, apellido, login, email, password });
+    if (error) {
+      this.setError(error);
       return;
     }
     this.setBusy(true);
@@ -232,8 +259,6 @@ export class AuthModal {
 
   private emit(session: AuthSession): void {
     this.setBusy(false);
-    const cb = this.onSuccess;
-    this.close();
-    cb?.(session);
+    this.onAuthed(session);
   }
 }

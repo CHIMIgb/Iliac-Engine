@@ -43,9 +43,38 @@
   border-top: 1px solid var(--border-divider);
 }
 
-/* --- Auth modal (C5a) --- */
-.auth-modal .modal {
+/* --- Vista de autenticación (#/login, C5a) --- */
+/* Página a pantalla completa gestionada por el router hash: cubre al editor
+   (que queda montado detrás) hasta volver a #/editor. La card reutiliza .modal. */
+.auth-view {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+}
+
+.auth-view__card {
   min-width: 380px;
+  max-width: 380px;
+}
+
+.auth-view__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-divider);
+}
+
+.auth-view__title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .auth-tabs {

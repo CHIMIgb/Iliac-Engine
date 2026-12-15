@@ -18,7 +18,7 @@ import { assemble, mergeDungeon } from './dungeons/assemble';
 import { findSpot } from './dungeons/placement';
 import { fromProjectJson, validateProjectJson } from './io/Serializer';
 import { exportJson, importJson } from './io/FileManager';
-import { AuthModal } from './ui/AuthModal';
+import { AuthView } from './ui/AuthView';
 import { ProjectPicker } from './ui/ProjectPicker';
 import { confirmDialog } from './ui/ConfirmDialog';
 import { getSession, setSession, clearSession, isAuthenticated } from './io/session';
@@ -27,7 +27,7 @@ import { createCloudProject, loadCloudMostRecent, saveCloudProject } from './io/
 import { createFromTemplate, isEmptyDoc, loadStartProject } from './io/StartProject';
 import { openMyProject } from './io/MyProjects';
 import { deleteSpriteAsset, listAudioUrls, listSpriteAssets, uploadAudioFiles, uploadSpriteFrames } from './io/assetApi';
-import { initRouter } from './router';
+import { initRouter, navigate } from './router';
 
 // ── Layout ─────────────────────────────────────────────────────
 const app = document.getElementById('app');
@@ -491,19 +491,22 @@ fileGroup.appendChild(layout.toolbar.addAction({
 }));
 
 // ── Toolbar: cuenta (C5a) ──────────────────────────────────────
-// Sin sesión → abre el modal Login/Registro; con sesión → la cierra.
-const authModal = new AuthModal();
+// La autenticación vive en la VISTA #/login (gestionada por el router);
+// el botón de Cuenta solo navega a ella o cierra la sesión.
 
-/** Abre el modal de Cuenta; al entrar, la nube toma el relevo del proyecto. */
-function openAuthModal(): void {
-  authModal.open((session) => {
-    setSession(session);
-    cloudProjectId = null;
-    updateAccountButton();
-    showToast(`Sesión iniciada: ${session.user.login}`, 'success');
-    void initCloudProject();
-  });
-}
+/**
+ * Vista de autenticación: cubre el editor (que queda montado detrás) y al
+ * autenticarse vuelve a #/editor con la nube tomando el relevo del proyecto.
+ */
+const authView = new AuthView((session) => {
+  setSession(session);
+  cloudProjectId = null;
+  updateAccountButton();
+  showToast(`Sesión iniciada: ${session.user.login}`, 'success');
+  navigate('#/editor');
+  void initCloudProject();
+});
+document.body.appendChild(authView.el);
 
 /**
  * Guardar algo en el Studio exige sesión (decisión C5c): sin sesión se avisa y
@@ -513,7 +516,7 @@ function openAuthModal(): void {
 function requireSession(accion: string): boolean {
   if (isAuthenticated()) return true;
   showToast(`Inicia sesión para ${accion}`, 'warning');
-  openAuthModal();
+  navigate('#/login');
   return false;
 }
 
@@ -538,7 +541,7 @@ const accountBtn = layout.toolbar.addAction({
       showToast('Sesión cerrada — inicia sesión para guardar', 'info');
       return;
     }
-    openAuthModal();
+    navigate('#/login');
   },
 });
 fileGroup.appendChild(accountBtn);
@@ -617,6 +620,8 @@ viewport.onModeChange = (mode) => {
 // ── Atajos globales ────────────────────────────────────────────
 document.addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  // La vista de login tapa al editor: sus atajos no deben dispararse detrás.
+  if (authView.isVisible()) return;
   const key = e.key.toUpperCase();
 
   // F5 → playtest (evita el recarga del navegador)
@@ -719,14 +724,17 @@ function toRawProject(d: EditorState): Record<string, unknown> {
   return JSON.parse(JSON.stringify(d)) as Record<string, unknown>;
 }
 
-// ── Router hash (esqueleto para vistas futuras) ────────────────
-// El Studio es hoy una sola vista: el editor (que ya está montado arriba).
-// El router normaliza la URL (cualquier hash desconocido → #/editor) y deja
-// aquí el punto de enganche: las vistas futuras (galería, ajustes…) registran
-// su handler de montaje en este objeto y se navegan con navigate('#/ruta').
+// ── Router hash ────────────────────────────────────────────────
+// Vistas: #/editor (única hoy, ya montada arriba) y #/login (auth C5a,
+// cubre al editor sin desmontarlo). Un hash desconocido → fallback #/editor;
+// las vistas futuras (galería, ajustes…) registran su handler aquí.
 initRouter({
-  '#/editor': () => {
-    /* El editor ya está montado; ocultar/mostrar entre vistas lo decidirán
-       las futuras al registrarse. */
+  '#/editor': () => authView.hide(),
+  '#/login': () => {
+    if (isAuthenticated()) {
+      navigate('#/editor');
+      return;
+    }
+    authView.show();
   },
 });
