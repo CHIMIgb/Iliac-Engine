@@ -84,10 +84,13 @@ Descartadas: bento grids (dashboards), glassmorphism/blur (ruidoso y caro junto 
 - [x] Login alineado de paso (su card reutiliza `.modal`).
 - Criterio: overlays consistentes; login no destaque por ser distinto.
 
-### F5 · Sprite Tool y popovers de herramienta `⏳ Pendiente`
-- [ ] Los 5 pasos + Biblioteca + Mis Sprites con el nuevo lenguaje (mayor bloque de CSS: `sprite-tool.css`).
-- [ ] Popovers de Cielo/Audio (teclas 8/9) y pickers de ToolManager (entidades, tamaño de terreno).
-- [ ] Densidad de herramienta conservada: compacto pero con el skin nuevo.
+### F5 · Sprite Tool y popovers de herramienta `✅ Realizada (2026-12-14 — pendiente validación del usuario)`
+- [x] Tabs con transición; dropzone con hover de tinte del acento.
+- [x] Inputs y number inputs: radio 6 px + focus ring suave (coherente con `.input` de F3).
+- [x] Segmentos Auto|Manual y anim-item activos con **tinte calm del acento** (antes relleno azul sólido).
+- [x] Cards de Biblioteca/anim-list/thumbs a `bg-surface` + hairline + hover; drag & drop con focus ring.
+- [x] **Popovers de Cielo/Audio/Terreno**: el skin inline (paleta vieja) extraído a la clase `.tool-popover` en `modals.css` — `bg-elevated` + sombra flotante + radio 10 px; `ToolManager` solo fija posición y min-width.
+- [x] Densidad conservada (sin cambios de tamaños de control).
 - Criterio: la herramienta más compleja se ve nativa del sistema.
 
 ### F6 · Pulido transversal `⏳ Pendiente`

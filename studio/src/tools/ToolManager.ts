@@ -513,12 +513,8 @@ export class ToolManager {
 
     const panel = document.createElement('div');
     panel.tabIndex = 0;
-    panel.className = 'terrain-popover';
-    panel.style.cssText =
-      'position:fixed;z-index:60;min-width:238px;display:flex;flex-direction:column;gap:8px;' +
-      'padding:10px 12px;border-radius:8px;background:var(--bg-panel,#181825);' +
-      'border:1px solid var(--border-default,#313244);color:var(--text-primary,#cdd6f4);' +
-      'font:12px Inter,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.45)';
+    panel.className = 'tool-popover';
+    panel.style.minWidth = '238px';
     if (clientX !== undefined && clientY !== undefined) {
       panel.style.left = `${Math.min(clientX, window.innerWidth - 270)}px`;
       panel.style.top = `${Math.min(clientY + 4, window.innerHeight - 330)}px`;
@@ -674,12 +670,8 @@ export class ToolManager {
 
     const panel = document.createElement('div');
     panel.tabIndex = 0;
-    panel.className = 'terrain-popover';
-    panel.style.cssText =
-      'position:fixed;z-index:60;min-width:260px;display:flex;flex-direction:column;gap:8px;' +
-      'padding:10px 12px;border-radius:8px;background:var(--bg-panel,#181825);' +
-      'border:1px solid var(--border-default,#313244);color:var(--text-primary,#cdd6f4);' +
-      'font:12px Inter,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.45)';
+    panel.className = 'tool-popover';
+    panel.style.minWidth = '260px';
     if (clientX !== undefined && clientY !== undefined) {
       panel.style.left = `${Math.min(clientX, window.innerWidth - 290)}px`;
       panel.style.top = `${Math.min(clientY + 4, window.innerHeight - 260)}px`;
@@ -1041,12 +1033,9 @@ export class ToolManager {
 
     const panel = document.createElement('div');
     panel.tabIndex = 0;
-    panel.className = 'terrain-popover';
-    panel.style.cssText =
-      'position:fixed;z-index:60;min-width:260px;max-width:340px;display:flex;flex-direction:column;gap:8px;' +
-      'padding:10px 12px;border-radius:8px;background:var(--bg-panel,#181825);' +
-      'border:1px solid var(--border-default,#313244);color:var(--text-primary,#cdd6f4);' +
-      'font:12px Inter,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.45)';
+    panel.className = 'tool-popover';
+    panel.style.minWidth = '260px';
+    panel.style.maxWidth = '340px';
     if (clientX !== undefined && clientY !== undefined) {
       panel.style.left = `${Math.min(clientX, window.innerWidth - 320)}px`;
       panel.style.top = `${Math.min(clientY + 4, window.innerHeight - 260)}px`;
