@@ -520,39 +520,42 @@ function requireSession(accion: string): boolean {
   return false;
 }
 
-const accountBtn = layout.toolbar.addAction({
-  icon: 'user', label: 'Cuenta',
-  onClick: async () => {
-    if (isAuthenticated()) {
-      // C5g: cerrar sesión en el servidor (revoca el refresh de ESTA sesión y
-      // denylista su access). Si la red falla, se cierra en local igual: el
-      // usuario no puede quedarse atrapado con la sesión abierta.
-      const refresh = getSession()?.refreshToken;
-      if (refresh) {
-        try {
-          await apiLogout(refresh);
-        } catch {
-          // Sin conexión o sesión ya revocada: la cookie se borra igualmente.
-        }
+/**
+ * Botón de cuenta (texto, extremo derecho junto a Playtest): con sesión cierra
+ * la sesión (C5g); sin sesión navega a la vista #/login. Se cuelga del toolbar
+ * en el grupo misc (tras Playtest) y su aspecto lo pinta updateAccountButton().
+ */
+const accountBtn = document.createElement('button');
+accountBtn.addEventListener('click', async () => {
+  if (isAuthenticated()) {
+    // C5g: cerrar sesión en el servidor (revoca el refresh de ESTA sesión y
+    // denylista su access). Si la red falla, se cierra en local igual: el
+    // usuario no puede quedarse atrapado con la sesión abierta.
+    const refresh = getSession()?.refreshToken;
+    if (refresh) {
+      try {
+        await apiLogout(refresh);
+      } catch {
+        // Sin conexión o sesión ya revocada: la cookie se borra igualmente.
       }
-      clearSession();
-      cloudProjectId = null;
-      updateAccountButton();
-      showToast('Sesión cerrada — inicia sesión para guardar', 'info');
-      return;
     }
-    navigate('#/login');
-  },
+    clearSession();
+    cloudProjectId = null;
+    updateAccountButton();
+    showToast('Sesión cerrada — inicia sesión para guardar', 'info');
+    return;
+  }
+  navigate('#/login');
 });
-fileGroup.appendChild(accountBtn);
 
 /** Refleja el estado de la sesión en el botón de cuenta. */
 function updateAccountButton(): void {
   const session = getSession();
-  accountBtn.replaceChildren(Icon(session ? 'user-check' : 'user', 16));
+  accountBtn.textContent = session ? 'Cerrar sesión' : 'Iniciar sesión';
+  accountBtn.className = `btn ${session ? 'btn--danger' : 'btn--secondary'}`;
   accountBtn.title = session
     ? `${session.user.login} — cerrar sesión`
-    : 'Cuenta — iniciar sesión';
+    : 'Iniciar sesión';
 }
 updateAccountButton();
 
@@ -585,6 +588,8 @@ const playtestBtn = layout.toolbar.addAction({
   onClick: () => viewport.setMode(viewport.mode === 'game' ? 'orbit' : 'game'),
 });
 miscGroup.appendChild(playtestBtn);
+// Botón de cuenta (texto): extremo derecho, junto a Playtest.
+miscGroup.appendChild(accountBtn);
 
 // ── Status bar ─────────────────────────────────────────────────
 layout.statusBar.setItem('mode', 'Modo: Editor');
