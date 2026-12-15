@@ -409,7 +409,7 @@ Sistema de iconos basado en **lucide** (SVG inline, 16×16 y 20×20).
 
 ## 9. Notas de Implementación
 
-- **CSS:** usar CSS custom properties (variables) para todos los tokens. El CSS vive dividido por secciones en `studio/src/styles/` (`tokens.css`, `layout.css`, `components.css`, `modals.css`, `sprite-tool.css`); `style.css` es el punto de entrada con `@import` (el orden importa: tokens primero). Sin CSS Modules ni CSS por componente — las clases son globales con naming BEM.
+- **CSS:** usar CSS custom properties (variables) para todos los tokens. El CSS vive dividido por secciones en `studio/src/styles/` (`tokens.css`, `layout.css`, `components.css`, `modals.css`, `sprite-tool.css`); `style.css` es el punto de entrada con `@import` (el orden importa: tokens primero). Sin CSS Modules ni CSS por componente — las clases son globales con naming BEM. Las fuentes (Inter, JetBrains Mono — SIL OFL, subset latin) están **autohospedadas** en `studio/src/fonts/` con `@font-face` en `styles/tokens.css`: cero CDN externo.
 - **Vistas:** el Studio es de una sola pantalla (editor + modales flotantes). El enrutado es un router hash mínimo (`studio/src/router.ts`, sin dependencias): la URL se normaliza a `#/editor` y las vistas futuras registran su handler allí (ver `docs/ARCHITECTURA.md` §5.1).
 - **Componentes:** framework-agnostic (vanilla JS → migrable a Lit/Svelte si se necesita). Cada componente es una función que retorna HTML string o DOM nodes.
 - **Naming:** BEM simplificado: `.panel`, `.panel__header`, `.panel--collapsed`, `.btn`, `.btn--primary`, `.btn--sm`.

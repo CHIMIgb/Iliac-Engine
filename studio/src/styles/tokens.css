@@ -4,6 +4,24 @@
    ============================================ */
 
 /* --- Variables globales --- */
+
+/* Fuentes autohospedadas (SIL OFL): variable woff2 subset latin de Google
+   Fonts (descargadas 2026-12-14). Sustituyen al CDN — el proyecto es 100% local. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/inter.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono.woff2') format('woff2');
+}
+
 :root {
   /* Fondos */
   --bg-primary: #1e1e2e;
