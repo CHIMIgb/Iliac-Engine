@@ -191,6 +191,8 @@ export function validateProject(project) {
   // Animaciones de sprites (F5): world.spriteAnims = { [id]: { frames[], fps?, loop? } }.
   // Contrato (SPRITE_TOOL_PLAN §6): cada anim exige ≥2 frames que existen en
   // world.textures; fps > 0; loop booleano. Aditivo: sin spriteAnims todo sigue válido.
+  // Vegetación (MVP T2): world.vegetation = { seed?, density?, tipos[], scaleMin?, scaleMax? }.
+  // Aditivo: sin vegetation no hay árboles (comportamiento actual).
   const texKeys = new Set(Object.keys(world.textures || {}));
   if (world.spriteAnims != null) {
     if (typeof world.spriteAnims !== 'object' || Array.isArray(world.spriteAnims)) {
@@ -225,6 +227,39 @@ export function validateProject(project) {
     for (const s of world.sprites) {
       if (s.anim != null && (!world.spriteAnims || !world.spriteAnims[s.anim])) {
         errors.push(`sprite "${s.id || '(sin id)'}" referencia animación inexistente "${String(s.anim)}"`);
+      }
+    }
+  }
+
+  // Vegetación (MVP T2): world.vegetation = { seed?, density?, tipos, scaleMin?, scaleMax? }.
+  // Aditivo: sin vegetation no hay árboles (comportamiento actual).
+  if (world.vegetation != null) {
+    if (typeof world.vegetation !== 'object' || Array.isArray(world.vegetation)) {
+      errors.push('"world.vegetation" debe ser un objeto { seed?, density?, tipos, scaleMin?, scaleMax? }');
+    } else {
+      const vg = world.vegetation;
+      if (!Array.isArray(vg.tipos) || vg.tipos.length === 0 || vg.tipos.some((t) => typeof t !== 'string')) {
+        errors.push('"world.vegetation.tipos" debe ser un array con al menos una clave de textura');
+      } else {
+        // Tipo sin textura = warning (el render lo ignora); no bloquea el proyecto.
+        for (const t of vg.tipos) {
+          if (!texKeys.has(t)) warnings.push(`"world.vegetation.tipos": la textura "${t}" no existe en world.textures (el tipo se ignora)`);
+        }
+      }
+      if (vg.seed != null && !Number.isInteger(vg.seed)) {
+        errors.push('"world.vegetation.seed" debe ser un entero (determinismo del scatter)');
+      }
+      if (vg.density != null && !(typeof vg.density === 'number' && vg.density >= 0)) {
+        errors.push('"world.vegetation.density" debe ser un número >= 0 (árboles por m²)');
+      }
+      if (vg.scaleMin != null && !(typeof vg.scaleMin === 'number' && vg.scaleMin > 0)) {
+        errors.push('"world.vegetation.scaleMin" debe ser un número > 0');
+      }
+      if (vg.scaleMax != null && !(typeof vg.scaleMax === 'number' && vg.scaleMax > 0)) {
+        errors.push('"world.vegetation.scaleMax" debe ser un número > 0');
+      }
+      if (typeof vg.scaleMin === 'number' && typeof vg.scaleMax === 'number' && vg.scaleMax < vg.scaleMin) {
+        errors.push('"world.vegetation.scaleMax" debe ser >= scaleMin');
       }
     }
   }

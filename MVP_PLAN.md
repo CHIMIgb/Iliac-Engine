@@ -87,13 +87,16 @@ El plan anterior (M1–M5: contrato de `stats`, `core/combat.js`, `core/ai.js`, 
 - [x] Docs: `ENGINE_COMPONENTS.md` (§3.27/3.28 + ejemplo §4), `ARCHITECTURA.md` (contrato), `TOOLS.md` (pestaña Agua).
 - Criterio: el río del mapa por defecto lleva agua y se ve viva al girar la hora. ← a validar en el smoke
 
-### T2 · Vegetación `⏳ Pendiente`
-- [ ] `engine/core/scatter.js`: dispersión determinista por seed/densidad, excluye agua y pendientes extremas.
-- [ ] `engine/three/Vegetation.js`: InstancedMesh por tipo de billboard, escalas aleatorias.
-- [ ] Contrato `world.vegetation` + validación con warnings por textura ausente.
-- [ ] Tests: `test/engine/scatter.test.js` (determinismo, exclusión de agua, densidad).
-- Criterio: un bosque de cientos de árboles a FPS completos con 1 draw call por tipo.
-- **Riesgo vigilado:** rendimiento — si los billboards instanciados no bastan, se recorta densidad antes de optimizar más.
+### T2 · Vegetación `✅ Realizada (2026-12-15 — pendiente validación del usuario)`
+- [x] `contract/`: `world.vegetation` opcional (seed entera, density ≥ 0, tipos obligatorios, escala min/max) + warning por textura inexistente + `project-schema.d.ts`.
+- [x] `engine/core/scatter.js`: dispersión determinista (LCG por seed) — excluye agua + orilla (0,3 m) y pendientes fuertes (`sectorSlopeAngle` de terrain.js, cacheada por sector; tope 5000).
+- [x] `engine/three/Vegetation.js`: **quads cruzados instanciados** (1 draw call por tipo, alphaTest 0.5, DoubleSide, coste por frame ~0).
+- [x] Conexión en `Engine3D` (`_setupVegetation` con firma JSON).
+- [x] **Pestaña «Vegetación»** en el popover del Entorno (tecla 8) — desviación anunciada del plan: checkbox + densidad + seed + tipos (coma) + escala + contador estimado en vivo.
+- [x] Studio: `EditableWorld.vegetation` + `EditorState.setVegetation` + Serializer passthrough + `engine.d.ts`.
+- [x] Tests: `test/engine/scatter.test.js` (determinismo, conteo por densidad, exclusión agua/pendiente, contrato) — 9 tests.
+- [x] Docs: `ENGINE_COMPONENTS.md` (§3.29/3.30 + ejemplo §4), `ARCHITECTURA.md`, `TOOLS.md` (popover renombrado a "Entorno").
+- Criterio: un bosque de cientos de árboles a FPS completos con 1 draw call por tipo. ← a validar en el smoke
 
 ### T3 · Ruinas y nivel de demo `⏳ Pendiente`
 - [ ] 2–3 bloques de ruina en `dungeons/` (torre, muralla, arco) con test del ensamblador.

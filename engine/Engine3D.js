@@ -10,6 +10,8 @@ import { loadTextures } from './three/textures.js';
 import { SkySystem, skySignature } from './three/SkySystem.js';
 import { SunSystem, sunSignature } from './three/SunSystem.js';
 import { SurfaceWater } from './three/SurfaceWater.js';
+import { Vegetation } from './three/Vegetation.js';
+import { scatterVegetation } from './core/scatter.js';
 import { speedFactor, gravityFactor, isSubmerged } from './core/water.js';
 import { CompassOverlay } from './three/CompassOverlay.js';
 
@@ -32,9 +34,11 @@ export class Engine3D {
     this.sky = null;
     this.sun = null;
     this.water = null; // SurfaceWater (MVP T1): plano de agua, null si no hay world.water
+    this.vegetation = null; // Vegetation (MVP T2): billboards instanciados
     this._skySig = skySignature(null);
     this._sunSig = sunSignature(null);
     this._waterSig = null;
+    this._vegSig = null;
     this.audio = null;   // AudioEngine (null si el proyecto no declara audio[])
     this.music = null;   // AdaptiveMusic (null si no hay project.music con layers)
     this.compass = null; // CompassOverlay (brújula HUD, opcional: solo si se activa)
@@ -53,6 +57,7 @@ export class Engine3D {
     await this._loadSky();
     this._setupSun();
     this._setupWater();
+    this._setupVegetation();
     this._setupAudio();
     this.loaded = true;
     return this;
@@ -132,6 +137,27 @@ export class Engine3D {
   }
 
   /**
+   * Gestiona la vegetación instanciada (MVP T2): scatter determinista de
+   * core/scatter.js + billboards de three/Vegetation.js. Se dispara en load()
+   * y en setWorld() al cambiar la firma de world.vegetation.
+   */
+  _setupVegetation() {
+    const sig = JSON.stringify(this.world.vegetation ?? null);
+    if (sig === this._vegSig) return;
+    this._vegSig = sig;
+    const old = this.vegetation;
+    this.vegetation = null;
+    const cfg = this.world.vegetation;
+    if (this.renderer && cfg && Array.isArray(cfg.tipos) && cfg.tipos.length > 0) {
+      const items = scatterVegetation(this.world);
+      const veg = new Vegetation(items, this.textures ?? {});
+      veg.addTo(this.renderer.scene);
+      this.vegetation = veg;
+    }
+    old?.dispose();
+  }
+
+  /**
    * Gestiona el sistema de sol/luna (SunSystem) para sky.style === 'realista'.
    * Se dispara en load() y en setWorld() al cambiar la firma del sol.
    */
@@ -197,6 +223,7 @@ export class Engine3D {
     }
     this._setupSun();
     this._setupWater();
+    this._setupVegetation();
     if (this.renderer && this.loaded) {
       if (!WorldMesh.applyHeightsIfOnlyChange(this.renderer.scene, prevWorld, this.world)) {
         this.spriteAnimator = WorldMesh.build(this.renderer.scene, this.project, this.textures);
@@ -246,6 +273,9 @@ export class Engine3D {
     this.water?.dispose();
     this.water = null;
     this._waterSig = null;
+    this.vegetation?.dispose();
+    this.vegetation = null;
+    this._vegSig = null;
     this.music?.dispose();
     this.music = null;
     this.audio?.dispose();

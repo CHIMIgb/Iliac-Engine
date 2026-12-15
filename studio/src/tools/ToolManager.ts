@@ -681,7 +681,7 @@ export class ToolManager {
     }
 
     const title = document.createElement('div');
-    title.textContent = 'Cielo';
+    title.textContent = 'Entorno';
     title.style.cssText = 'font:600 13px Inter,sans-serif;color:var(--text-primary,#cdd6f4)';
     panel.appendChild(title);
 
@@ -723,9 +723,13 @@ export class ToolManager {
     const tabWater = document.createElement('button');
     tabWater.textContent = 'Agua';
     tabWater.style.cssText = TAB_CSS;
+    const tabVeg = document.createElement('button');
+    tabVeg.textContent = 'Vegetación';
+    tabVeg.style.cssText = TAB_CSS;
     tabBar.appendChild(tabClassic);
     tabBar.appendChild(tabReal);
     tabBar.appendChild(tabWater);
+    tabBar.appendChild(tabVeg);
     panel.appendChild(tabBar);
 
     // Sección Clásico: horizonte + franja (comportamiento histórico intacto).
@@ -918,13 +922,71 @@ export class ToolManager {
     waterScrollWrap.appendChild(waterScroll);
     waterSec.appendChild(waterScrollWrap);
 
+    // ── Sección Vegetación (MVP T2): scatter procedural por seed ──
+    const vegSec = document.createElement('div');
+    vegSec.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+
+    const vegChkWrap = mkRow('Vegetación en el mundo');
+    const vegChk = document.createElement('input');
+    vegChk.type = 'checkbox';
+    vegChk.style.cssText = 'accent-color:var(--accent-primary,#89b4fa)';
+    vegChkWrap.appendChild(vegChk);
+    vegSec.appendChild(vegChkWrap);
+
+    const vegDensityWrap = mkRow('Densidad (árboles/m²)');
+    const vegDensity = document.createElement('input');
+    vegDensity.type = 'number';
+    vegDensity.step = '0.005';
+    vegDensity.min = '0';
+    vegDensity.style.cssText = SEL_CSS;
+    vegDensityWrap.appendChild(vegDensity);
+    vegSec.appendChild(vegDensityWrap);
+
+    const vegSeedWrap = mkRow('Semilla (determinista)');
+    const vegSeed = document.createElement('input');
+    vegSeed.type = 'number';
+    vegSeed.step = '1';
+    vegSeed.style.cssText = SEL_CSS;
+    vegSeedWrap.appendChild(vegSeed);
+    vegSec.appendChild(vegSeedWrap);
+
+    const vegTiposWrap = mkRow('Tipos (claves de texturas, separadas por coma)');
+    const vegTipos = document.createElement('input');
+    vegTipos.type = 'text';
+    vegTipos.placeholder = 'tree_oak, tree_pine, bush';
+    vegTipos.style.cssText = SEL_CSS;
+    vegTiposWrap.appendChild(vegTipos);
+    vegSec.appendChild(vegTiposWrap);
+
+    const vegScaleWrap = mkRow('Escala min / max');
+    const vegScaleRow = document.createElement('div');
+    vegScaleRow.style.cssText = 'display:flex;gap:8px';
+    const vegScaleMin = document.createElement('input');
+    vegScaleMin.type = 'number';
+    vegScaleMin.step = '0.1';
+    vegScaleMin.min = '0.05';
+    vegScaleMin.style.cssText = SEL_CSS;
+    const vegScaleMax = document.createElement('input');
+    vegScaleMax.type = 'number';
+    vegScaleMax.step = '0.1';
+    vegScaleMax.min = '0.05';
+    vegScaleMax.style.cssText = SEL_CSS;
+    vegScaleRow.append(vegScaleMin, vegScaleMax);
+    vegScaleWrap.appendChild(vegScaleRow);
+    vegSec.appendChild(vegScaleWrap);
+
+    const vegEstimate = document.createElement('div');
+    vegEstimate.style.cssText = 'font:11px "JetBrains Mono",monospace;color:var(--text-muted,#6c7086)';
+    vegSec.appendChild(vegEstimate);
+
     panel.appendChild(classicSec);
     panel.appendChild(realSec);
     panel.appendChild(waterSec);
+    panel.appendChild(vegSec);
 
-    // ── Sincronización con el documento (vista Cielo | Agua) ────
-    // El agua es ortogonal al estilo del cielo: es una vista del popover.
-    let vista: 'cielo' | 'agua' = 'cielo';
+    // ── Sincronización con el documento (vista Cielo | Agua | Vegetación) ──
+    // El agua y la vegetación son ortogonales al estilo del cielo: vistas del popover.
+    let vista: 'cielo' | 'agua' | 'veg' = 'cielo';
     const curReal = (): NonNullable<EditableSky> => {
       const s = this.doc.world.sky;
       return s && s.style === 'realista'
@@ -933,15 +995,19 @@ export class ToolManager {
     };
     const curWater = (): { level: number; opacity?: number; tint?: string; scrollSpeed?: number } =>
       this.doc.world.water ?? { level: 0.5, opacity: 0.65, tint: '#3b6ea5', scrollSpeed: 0.02 };
+    const curVeg = (): { seed?: number; density?: number; tipos: string[]; scaleMin?: number; scaleMax?: number } =>
+      this.doc.world.vegetation ?? { seed: 1, density: 0.01, tipos: [], scaleMin: 0.8, scaleMax: 1.3 };
     const sync = (): void => {
       const s = this.doc.world.sky;
       const isReal = (s?.style ?? 'classic') === 'realista';
       tabClassic.style.cssText = TAB_CSS + (vista === 'cielo' && !isReal ? TAB_ON : '');
       tabReal.style.cssText = TAB_CSS + (vista === 'cielo' && isReal ? TAB_ON : '');
       tabWater.style.cssText = TAB_CSS + (vista === 'agua' ? TAB_ON : '');
+      tabVeg.style.cssText = TAB_CSS + (vista === 'veg' ? TAB_ON : '');
       classicSec.style.display = vista === 'cielo' && !isReal ? 'flex' : 'none';
       realSec.style.display = vista === 'cielo' && isReal ? 'flex' : 'none';
       waterSec.style.display = vista === 'agua' ? 'flex' : 'none';
+      vegSec.style.display = vista === 'veg' ? 'flex' : 'none';
       if (vista === 'agua') {
         const w = this.doc.world.water;
         waterChk.checked = !!w;
@@ -950,6 +1016,29 @@ export class ToolManager {
         waterTint.value = w?.tint ?? '#3b6ea5';
         waterTintHex.textContent = waterTint.value.toUpperCase();
         waterScroll.value = String(w?.scrollSpeed ?? 0.02);
+        return;
+      }
+      if (vista === 'veg') {
+        const v = this.doc.world.vegetation;
+        vegChk.checked = !!v;
+        vegDensity.value = String(v?.density ?? 0.01);
+        vegSeed.value = String(v?.seed ?? 1);
+        vegTipos.value = v ? v.tipos.join(', ') : '';
+        vegScaleMin.value = String(v?.scaleMin ?? 0.8);
+        vegScaleMax.value = String(v?.scaleMax ?? 1.3);
+        // Estimación: bounding box de los vértices × densidad (tope 5000).
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const vtx of this.doc.world.vertices) {
+          if (vtx.x < minX) minX = vtx.x;
+          if (vtx.x > maxX) maxX = vtx.x;
+          if (vtx.y < minY) minY = vtx.y;
+          if (vtx.y > maxY) maxY = vtx.y;
+        }
+        const dens = Number(vegDensity.value) || 0;
+        const count = Number.isFinite(minX)
+          ? Math.min(5000, Math.floor((maxX - minX) * (maxY - minY) * dens))
+          : 0;
+        vegEstimate.textContent = `≈ ${count} instancias · ${this.doc.world.vertices.length} vértices`;
         return;
       }
       if (isReal) {
@@ -1056,6 +1145,36 @@ export class ToolManager {
       setWater({ tint: waterTint.value });
     });
     waterScroll.addEventListener('input', () => setWater({ scrollSpeed: Math.max(0, Number(waterScroll.value) || 0) }));
+
+    // Vegetación (MVP T2): toggle + config del scatter. Los tipos no se
+    // escriben mientras la lista parseada quede vacía (evita estados inválidos).
+    const setVeg = (patch: { seed?: number; density?: number; tipos?: string[]; scaleMin?: number; scaleMax?: number }): void => {
+      this.doc.setVegetation({ ...curVeg(), ...patch });
+      sync();
+    };
+    vegChk.addEventListener('change', () => {
+      if (vegChk.checked) {
+        this.doc.setVegetation(curVeg());
+        this.cb.onNotice?.('Vegetación activada en el mundo', 'success');
+      } else {
+        this.doc.setVegetation(null);
+        this.cb.onNotice?.('Vegetación retirada', 'success');
+      }
+      sync();
+    });
+    vegDensity.addEventListener('input', () => setVeg({ density: Math.max(0, Number(vegDensity.value) || 0) }));
+    vegSeed.addEventListener('input', () => setVeg({ seed: Math.floor(Number(vegSeed.value)) || 1 }));
+    vegTipos.addEventListener('input', () => {
+      const tipos = vegTipos.value.split(',').map((t) => t.trim()).filter(Boolean);
+      if (tipos.length > 0) setVeg({ tipos });
+    });
+    vegScaleMin.addEventListener('input', () => setVeg({ scaleMin: Math.max(0.05, Number(vegScaleMin.value) || 0.8) }));
+    vegScaleMax.addEventListener('input', () => setVeg({ scaleMax: Math.max(0.05, Number(vegScaleMax.value) || 1.3) }));
+
+    tabVeg.addEventListener('click', () => {
+      vista = 'veg';
+      sync();
+    });
 
     tabClassic.addEventListener('click', () => {
       vista = 'cielo';

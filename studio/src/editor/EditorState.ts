@@ -187,6 +187,12 @@ export class EditorState {
     this.notify();
   }
 
+  /** Vegetación (MVP T2): config del scatter procedural, o null (sin árboles). */
+  setVegetation(cfg: NonNullable<EditableWorld['vegetation']> | null): void {
+    this.world.vegetation = cfg;
+    this.notify();
+  }
+
   // ─────────────────────────────────────────────────
   // Audio (project.audio / project.music) — herramienta 9
   // ─────────────────────────────────────────────────

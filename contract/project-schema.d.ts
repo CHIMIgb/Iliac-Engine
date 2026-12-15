@@ -112,6 +112,18 @@ export interface ProjectWater {
   scrollSpeed?: number;
 }
 
+export interface ProjectVegetation {
+  /** Semilla entera: determinismo del scatter (default 1). */
+  seed?: number;
+  /** Árboles por m² (default 0.01). */
+  density?: number;
+  /** Claves de world.textures con imágenes de árboles/arbustos (billboards). */
+  tipos: string[];
+  /** Escala por instancia: rango [scaleMin, scaleMax] (defaults 0.8/1.3). */
+  scaleMin?: number;
+  scaleMax?: number;
+}
+
 export interface ProjectWorld {
   vertices: ProjectVertex[];
   sectors: ProjectSector[];
@@ -124,6 +136,7 @@ export interface ProjectWorld {
   render?: { fov?: number; fog?: number; fogColor?: number; sky?: number };
   sky?: ProjectSky;
   water?: ProjectWater;
+  vegetation?: ProjectVegetation;
 }
 
 export interface ProjectJson {

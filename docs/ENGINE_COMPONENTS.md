@@ -245,6 +245,14 @@ Encapsula la escena Three.js:
 
 - Factores puros para la física existente (que no conoce el agua): `waterDepthAt(world, feetZ)` (profundidad a los pies), `isSubmerged` (umbral 5 cm), `speedFactor`/`gravityFactor` → multiplicadores `WATER_SPEED_DRAG` (0.55) y `WATER_GRAVITY_DRAG` (0.35). Sin natación: el agua de la demo es vadeable; el nado es post-demo. `Engine3D.update` aplica los factores a `speed`/`player.gravity` en el bucle de juego.
 
+### 3.29 `core/scatter.js` — Dispersión procedural de vegetación (lógica pura)
+
+- `scatterVegetation(world)` → `{ x, y, floor, tipo, scale }[]` **determinista** (LCG por `world.vegetation.seed`): densidad = árboles/m² del bounding box de los vértices (tope 5000). Excluye: fuera de sector, **agua + margen de orilla (0,3 m)** y **pendientes fuertes** (`sectorSlopeAngle` de `core/terrain.js` por alturas de vértice, cacheada por sector; límite `VEG_SLOPE_LIMIT` ≈ 36°). Misma seed = mismo bosque.
+
+### 3.30 `three/Vegetation.js` — Billboards instanciados
+
+- Técnica retro: **quads cruzados** (dos planos en X, `DoubleSide`) por árbol, agrupados en **un InstancedMesh por tipo** → 1 draw call por tipo y coste por frame ~0 (geometría estática). Texturas del diccionario de `loadTextures` (pixel art NearestFilter) con `alphaTest: 0.5`. Un tipo sin textura cargada se ignora (el contrato avisa con warning). Montado por `Engine3D._setupVegetation()` con firma JSON.
+
 ---
 
 ## 4. Modelo de datos: `project.json` schema v3
@@ -292,7 +300,8 @@ El motor consume actualmente el schema v3 (sectores poligonales). Ejemplo mínim
     },
     "sky": { "style": "realista", "hour": 12.5, "dayLengthSec": 600, "shadows": true,
              "aurora": true, "auroraColor": "#a6e3a1" },
-    "water": { "level": 0.25, "opacity": 0.7, "tint": "#3b6ea5", "scrollSpeed": 0.02 }
+    "water": { "level": 0.25, "opacity": 0.7, "tint": "#3b6ea5", "scrollSpeed": 0.02 },
+    "vegetation": { "seed": 42, "density": 0.01, "tipos": ["tree_oak", "bush"], "scaleMin": 0.8, "scaleMax": 1.4 }
   },
   "audio": [
     { "id": "wind", "src": "assets/audio/wind.ogg", "bus": "ambience", "loop": true, "volume": 0.4 },

@@ -105,6 +105,30 @@ declare module '@engine/three/SurfaceWater.js' {
   }
 }
 
+declare module '@engine/core/scatter.js' {
+  /** Dispersión determinista de vegetación (MVP T2). */
+  export function scatterVegetation(world: unknown): Array<{
+    x: number;
+    y: number;
+    floor: number;
+    tipo: string;
+    scale: number;
+  }>;
+  export const VEG_SLOPE_LIMIT: number;
+}
+
+declare module '@engine/three/Vegetation.js' {
+  /** Billboards instanciados (quads cruzados) — 1 draw call por tipo (MVP T2). */
+  export class Vegetation {
+    constructor(
+      items: Array<{ x: number; y: number; floor: number; tipo: string; scale: number }>,
+      textures: Record<string, import('three').Texture>,
+    );
+    addTo(scene: import('three').Scene): void;
+    dispose(): void;
+  }
+}
+
 declare module '@engine/index.js' {
   export class Engine3D {
     constructor(project: unknown);

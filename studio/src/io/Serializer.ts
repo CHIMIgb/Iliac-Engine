@@ -26,6 +26,7 @@ export interface ProjectJson {
     textures: EditorState['world']['textures'];
     sky?: EditableSky | null;
     water?: NonNullable<EditorState['world']['water']>;
+    vegetation?: NonNullable<EditorState['world']['vegetation']>;
     spriteAnims?: EditorState['world']['spriteAnims'];
   };
   audio?: EditableAudioDef[];
@@ -66,6 +67,9 @@ export function toProjectJson(state: EditorState): ProjectJson {
       ...(state.world.spriteAnims ? { spriteAnims: { ...state.world.spriteAnims } } : {}),
       ...(state.world.sky ? { sky: { ...state.world.sky } } : {}),
       ...(state.world.water ? { water: { ...state.world.water } } : {}),
+      ...(state.world.vegetation
+        ? { vegetation: { ...state.world.vegetation, tipos: [...state.world.vegetation.tipos] } }
+        : {}),
     },
   };
   // Audio y música viajan SOLO si existen (proyectos sin audio = JSON idéntico a antes).
@@ -95,6 +99,7 @@ export function fromProjectJson(json: Record<string, unknown> | ProjectJson): Ed
       textures,
       sky: (world.sky ?? null) as EditorState['world']['sky'],
       water: (world.water ?? null) as EditorState['world']['water'],
+      vegetation: (world.vegetation ?? null) as EditorState['world']['vegetation'],
       spriteAnims: world.spriteAnims
         ? (world.spriteAnims as EditorState['world']['spriteAnims'])
         : undefined,

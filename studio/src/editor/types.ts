@@ -173,6 +173,8 @@ export interface EditableWorld {
   sky?: EditableSky | null;
   /** Agua (MVP T1): plano translúcido a nivel; null/ausente = sin agua. */
   water?: { level: number; opacity?: number; tint?: string; scrollSpeed?: number } | null;
+  /** Vegetación (MVP T2): scatter procedural de billboards; null/ausente = sin árboles. */
+  vegetation?: { seed?: number; density?: number; tipos: string[]; scaleMin?: number; scaleMax?: number } | null;
   /** Animaciones de sprites (F5, Fase B): `{ [name]: { frames, fps?, loop? } }`. */
   spriteAnims?: Record<string, { frames: string[]; fps?: number; loop?: boolean }>;
 }

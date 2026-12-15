@@ -92,9 +92,9 @@ Clic en la grilla: `resolveTerrainPlacement()` comprueba las huellas rectangular
 
 ---
 
-## 8 · Cielo — telón Daggerfall O cielo realista día/noche (tecla 8)
+## 8 · Entorno — cielo Daggerfall/realista, agua y vegetación (tecla 8)
 
-El popover del Cielo tiene **tres pestañas: «Clásico», «Realista» y «Agua»** (la tercera, MVP T1).
+El popover del **Entorno** tiene **cuatro pestañas: «Clásico», «Realista», «Agua» y «Vegetación»** (la tercera y cuarta, MVP T1/T2).
 
 ### Pestaña «Clásico» — telón Daggerfall (comportamiento histórico intacto)
 
@@ -121,6 +121,16 @@ Escribe `world.water = { level, opacity?, tint?, scrollSpeed? }` en el documento
 - **Opacidad** (slider 0,05–1) y **Color** (picker nativo): tinte del agua; usa `MeshLambertMaterial`, así que reacciona a las luces del cielo realista (se oscurece de noche).
 - **Velocidad de la corriente** (número ≥ 0): desplaza el **normal map** del agua — la iluminación/especular fluye sobre la superficie (técnica estándar de motores; no mueve manchas de color).
 - **Vadeo**: con los pies bajo el nivel, el jugador va a 55 % de velocidad y la caída se amortigua al 35 % (`engine/core/water.js` — sin natación; el río de la demo es poco profundo).
+
+### Pestaña «Vegetación» — scatter procedural (MVP T2)
+
+Escribe `world.vegetation = { seed?, density?, tipos, scaleMin?, scaleMax? }` (ortogonal al cielo y al agua; el reload la repinta en vivo):
+
+- **«Vegetación en el mundo»** (checkbox): activa el scatter con defaults (seed 1, densidad 0.01 árboles/m², escala 0.8–1.3) o lo retira.
+- **Densidad** (árboles por m² del bounding box del mapa) y **Semilla**: la seed hace el bosque **determinista** (misma seed = mismos árboles); un contador `≈ N instancias` muestra el volumen estimado en vivo.
+- **Tipos**: claves de `world.textures` **separadas por coma** (p. ej. sube un PNG de árbol con la Sprite Tool y usa su key). Un tipo sin textura se ignora con aviso.
+- **Escala min/max**: variación de tamaño por instancia.
+- Reglas del scatter (`core/scatter.js`): no planta **en ni junto al agua** (margen 0,3 m) ni en **pendientes fuertes** (>36°); render con **quads cruzados instanciados** — 1 draw call por tipo.
 - **`hour`** — hora del día (float); el slider del popover la mueve con etiqueta HH:MM.
 - **`dayLengthSec`** — duración de un día solar completo en segundos; si está presente el reloj **avanza solo durante el playtest** (el editor queda fijo). Ausente/0 = hora manual.
 - **`shadows`** — sombras del sol: `DirectionalLight.castShadow` con `shadowMap` PCF 2048, caja ortográfica de 60 m que sigue al jugador. Al apagarlas sube FPS.
